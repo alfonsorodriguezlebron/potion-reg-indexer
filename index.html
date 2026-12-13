@@ -123,9 +123,25 @@
   .app-shell.collapsed {
     grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr);
   }
+  .mobile-menu-label { display: none; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
   @media (max-width: 900px) {
-    .app-shell { grid-template-columns: 1fr; }
-    .sidebar { position: relative !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--border-subtle); }
+    .app-shell, .app-shell.collapsed {
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: 0;
+    }
+    .sidebar {
+      position: relative !important;
+      height: auto !important;
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px !important;
+      overflow-y: visible !important;
+    }
+    .app-shell .sidebar-logo-row { margin-bottom: 0 !important; justify-content: space-between !important; }
+    .app-shell.collapsed .sidebar-hide-collapsed { display: initial !important; }
+    .app-shell:not(.mobile-menu-open) .sidebar-collapsible-mobile { display: none !important; }
+    .app-shell.mobile-menu-open .sidebar-collapsible-mobile { display: flex !important; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .mobile-menu-label { display: inline; }
   }
 
   .sidebar {
@@ -140,9 +156,19 @@
     gap: 4px;
     overflow-y: auto;
     user-select: none;
+    min-width: 0;
   }
-  .app-shell.collapsed .sidebar-hide-collapsed { display: none !important; }
-  .app-shell.collapsed .sidebar-logo-row { justify-content: center; }
+  .sidebar-collapsible-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (min-width: 901px) {
+    .app-shell.collapsed .sidebar-hide-collapsed { display: none !important; }
+    .app-shell.collapsed .sidebar-logo-row { justify-content: center; }
+  }
 
   .sidebar-logo-row {
     height: 28px;
@@ -331,10 +357,17 @@
      ========================================================================= */
   .tabs-bar {
     display: flex; align-items: stretch; gap: 4px;
-    height: 40px;
+    min-height: 40px;
     box-shadow: inset 0 -1px 0 var(--tab-underline);
     margin-bottom: 16px;
     overflow-x: auto;
+  }
+  @media (max-width: 640px) {
+    .tabs-bar { flex-wrap: wrap; overflow-x: visible; row-gap: 2px; }
+    .tab-trigger { padding: 4px 2px; font-size: 13px; }
+    .tab-trigger-inner { padding: 6px 8px; }
+    .btn.sm { min-height: 34px; padding: 0 10px; }
+    .preset-btn { min-height: 34px; }
   }
   .tab-trigger {
     position: relative;
@@ -373,6 +406,12 @@
     font-size: 13.5px; line-height: 20px;
     margin-bottom: 16px;
   }
+  .callout-warn .badge, .diff-grid .badge {
+    white-space: normal;
+    height: auto;
+    min-height: 20px;
+    max-width: 100%;
+  }
   .callout-neutral {
     background: var(--gray-a3); color: var(--gray-12);
     padding: 10px 12px; border-radius: var(--radius-3);
@@ -390,12 +429,14 @@
     border-radius: var(--radius-3);
     box-shadow: var(--shadow-3);
     padding: 16px;
+    min-width: 0;
   }
   .card-flat {
     background: var(--bg-panel);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-3);
     padding: 16px;
+    min-width: 0;
   }
   .card-title {
     margin: 0 0 4px 0;
@@ -421,15 +462,15 @@
      ========================================================================= */
   .preset-strip {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    padding: 10px 0 14px 0;
+    padding: 8px 0 12px 0;
     border-bottom: 1px solid var(--divider);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .preset-label {
     font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-right: 4px;
   }
   .preset-btn {
-    height: 28px; padding: 0 10px;
+    min-height: 28px; padding: 3px 10px;
     border-radius: var(--radius-2);
     border: 1px solid var(--gray-6);
     background: #fff; color: var(--text-primary);
@@ -443,20 +484,25 @@
 
   .screen-grid {
     display: grid;
-    grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
   }
-  @media (max-width: 960px) { .screen-grid { grid-template-columns: 1fr; } }
+  .screen-grid > *, .review-grid > *, .diff-grid > *, .wizard-grid > * { min-width: 0; }
+  @media (max-width: 960px) { .screen-grid { grid-template-columns: minmax(0, 1fr); } }
 
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .field-grid { grid-template-columns: minmax(0, 1fr); } }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .field.full { grid-column: 1 / -1; }
   .field label {
     font-size: 12px; line-height: 16px; font-weight: 500;
     color: var(--text-secondary);
   }
   .field input, .field select, .field textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 34px;
     padding: 5px 9px;
     border: 1px solid var(--border-legacy-input);
@@ -464,7 +510,7 @@
     background: #fff; color: var(--text-primary);
     font-size: 14px; line-height: 20px;
   }
-  .field input:disabled { background: var(--gray-2); color: var(--text-secondary); }
+  .field input:disabled { background: var(--gray-2); color: var(--text-secondary); text-overflow: ellipsis; }
   .field textarea { min-height: 64px; resize: vertical; }
 
   .ing-row {
@@ -473,21 +519,22 @@
     padding: 10px 12px;
     background: var(--gray-1);
     margin-bottom: 8px;
+    min-width: 0;
   }
-  .ing-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ing-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .ing-name { font-size: 14px; line-height: 18px; font-weight: 700; color: var(--text-primary); }
   .ing-cas { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary); }
 
   /* Tinted action panel matching Potion's Iris/Accent feature card */
   .flip-panel {
-    margin-top: 12px;
-    padding: 12px 14px;
+    margin: 0 0 12px 0;
+    padding: 10px 12px;
     border-radius: var(--radius-3);
     background: var(--iris-a3);
     color: var(--iris-12);
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .flip-panel-text { font-size: 13px; line-height: 18px; font-weight: 500; flex: 1; min-width: 180px; }
+  .flip-panel-text { font-size: 13px; line-height: 18px; font-weight: 500; flex: 1; min-width: 160px; }
 
   /* Verdict banner + Potion hairline result list */
   .verdict-box {
@@ -498,6 +545,8 @@
   .verdict-box.pass { background: var(--pass-bg); color: var(--pass-text); }
   .verdict-box.warn { background: var(--warn-bg); color: var(--warn-12); }
   .verdict-box.fail { background: var(--fail-bg); color: var(--fail-text); }
+  .verdict-box.neutral { background: var(--gray-a3); color: var(--gray-12); }
+  .verdict-box.info { background: var(--info-bg); color: var(--info-text); }
   .verdict-heading { font-size: 15px; line-height: 20px; font-weight: 700; }
 
   .result-row {
@@ -514,6 +563,8 @@
   .result-row-title { font-size: 14px; line-height: 18px; font-weight: 700; color: var(--text-primary); }
   .result-math {
     display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
     font-size: 12px; line-height: 18px;
     background: var(--gray-a3); color: var(--gray-12);
@@ -528,11 +579,12 @@
   /* =========================================================================
      TAB 2: REVIEW RULES (3-PANE POTION WORKBENCH + DRAWER-STYLE SOURCE PANE)
      ========================================================================= */
-  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
-  @media (max-width: 820px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  @media (max-width: 820px) { .diff-grid { grid-template-columns: minmax(0, 1fr); } }
   .code-box {
     font-family: var(--font-mono); font-size: 11.5px; line-height: 17px;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     background: #fff; border: 1px solid var(--border-subtle);
     border-radius: var(--radius-2); padding: 8px 10px;
     margin: 4px 0 0 0; overflow-x: auto; max-height: 210px; overflow-y: auto;
@@ -540,11 +592,11 @@
 
   .review-grid {
     display: grid;
-    grid-template-columns: 270px minmax(340px, 1fr) minmax(340px, 1fr);
+    grid-template-columns: 270px minmax(300px, 1fr) minmax(300px, 1fr);
     gap: 14px;
     align-items: start;
   }
-  @media (max-width: 1180px) { .review-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1180px) { .review-grid { grid-template-columns: minmax(0, 1fr); } }
 
   .pane {
     background: var(--bg-panel);
@@ -601,8 +653,8 @@
   /* =========================================================================
      TAB 3: INDEX NEW REGULATION WIZARD
      ========================================================================= */
-  .wizard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 960px) { .wizard-grid { grid-template-columns: 1fr; } }
+  .wizard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) { .wizard-grid { grid-template-columns: minmax(0, 1fr); } }
   .step-badge {
     display: inline-flex; align-items: center; justify-content: center;
     width: 20px; height: 20px; border-radius: var(--radius-1);
@@ -618,6 +670,7 @@
     font-size: 13px; font-weight: 500;
     box-shadow: var(--shadow-5);
     display: none;
+    max-width: calc(100vw - 36px);
   }
   .toast.show { display: block; }
   .hidden { display: none !important; }
@@ -627,7 +680,7 @@
 
 <div class="app-shell" id="appShell">
   <!-- =======================================================================
-       POTION LEFT SIDEBAR (212px, collapsible to 48px, exact SVG logo)
+       POTION LEFT SIDEBAR (212px, collapsible to 48px on desktop, compact bar on mobile)
        ======================================================================= -->
   <aside class="sidebar" aria-label="Potion navigation">
     <div class="sidebar-logo-row">
@@ -635,101 +688,82 @@
         <svg width="24" height="24" viewBox="0 0 36 36" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="color:#006ACD; flex:0 0 24px;"><g clip-path="url(#potionLogoClip)"><path d="M36 17.9172C35.9992 16.9336 35.7291 15.969 35.2191 15.1279C34.7091 14.2869 33.9785 13.6015 33.1067 13.146C32.1895 14.5013 30.8506 15.516 29.2977 16.0326C29.0443 16.7083 28.6933 17.3433 28.2559 17.9172C28.606 18.3784 28.9001 18.8797 29.1318 19.4103C30.8408 19.9334 32.3024 21.0579 33.2461 22.5757C34.0743 22.11 34.765 21.4341 35.2485 20.6162C35.732 19.7983 35.9912 18.8673 36 17.9172Z"></path><path d="M29.7223 21.8521C29.7223 22.0246 29.7223 22.1971 29.7223 22.3697C29.7201 23.7748 29.3168 25.1501 28.5597 26.3339C27.8027 27.5177 26.7234 28.4607 25.4487 29.0521C25.5445 29.5239 25.5934 30.004 25.5947 30.4854C25.5899 30.8813 25.5544 31.2762 25.4885 31.6666C26.7481 32.0275 28.0961 31.9165 29.2797 31.3544C30.4633 30.7923 31.4012 29.8177 31.9174 28.6134C32.4337 27.4091 32.4928 26.0579 32.0838 24.8131C31.6748 23.5683 30.8257 22.5154 29.6957 21.8521H29.7223Z"></path><path d="M23.6307 30.4854C23.6267 30.2031 23.6023 29.9214 23.5577 29.6426C23.165 29.7082 22.7679 29.7437 22.3699 29.7488C20.8221 29.7505 19.314 29.2601 18.0631 28.3486C17.4145 28.8215 16.6926 29.1847 15.9264 29.4237C15.3578 30.708 14.4376 31.8054 13.272 32.589C13.756 33.7349 14.6217 34.6781 15.722 35.2584C16.8224 35.8387 18.0896 36.0204 19.3087 35.7727C20.5278 35.525 21.6236 34.8631 22.4101 33.8993C23.1967 32.9356 23.6256 31.7294 23.624 30.4854H23.6307Z"></path><path d="M13.4246 29.7292C12.011 29.6676 10.6451 29.1998 9.49053 28.3819C8.33595 27.5639 7.44166 26.4304 6.91478 25.1172C6.41256 25.2208 5.90129 25.2741 5.38851 25.2765C4.89828 25.2755 4.40931 25.2266 3.9286 25.1305C3.6103 26.3359 3.72098 27.6146 4.24167 28.7475C4.76236 29.8803 5.66069 30.7969 6.78283 31.3404C7.90497 31.8838 9.18112 32.0202 10.3928 31.7263C11.6044 31.4324 12.6762 30.7264 13.4246 29.7292Z"></path><path d="M9.65638e-06 17.9172C0.00176571 19.3457 0.570033 20.7153 1.58017 21.7254C2.59031 22.7356 3.95985 23.3038 5.3884 23.3056C5.7357 23.3026 6.08208 23.2693 6.4236 23.206C6.39159 22.9352 6.37608 22.6626 6.37715 22.3898C6.36635 20.7748 6.89146 19.2018 7.87024 17.9172C7.42732 17.3312 7.07397 16.6827 6.82176 15.9928C5.25483 15.4753 3.90515 14.4502 2.98618 13.0796C2.08747 13.528 1.33178 14.2185 0.804203 15.0731C0.276626 15.9278 -0.00189033 16.9128 9.65638e-06 17.9172Z"></path><path d="M6.38398 13.6302C6.38398 13.5903 6.38398 13.5439 6.38398 13.5041C6.38545 12.0361 6.82434 10.6019 7.64462 9.38447C8.46489 8.16705 9.62934 7.22169 10.9893 6.66906C10.9125 6.24642 10.8725 5.81789 10.8699 5.38832C10.868 4.91617 10.9125 4.44498 11.0026 3.9815C10.4043 3.75698 9.77032 3.64233 9.13126 3.64307C7.95905 3.65115 6.82154 4.04175 5.89163 4.75548C4.96173 5.4692 4.29028 6.46703 3.97937 7.59729C3.66846 8.72754 3.73508 9.92839 4.1691 11.0173C4.60313 12.1062 5.38083 13.0237 6.38398 13.6302Z"></path><path d="M18.2424 0C16.8138 0.00175606 15.4443 0.570023 14.4342 1.58016C13.424 2.5903 12.8558 3.95984 12.854 5.38839C12.856 5.65292 12.8782 5.91691 12.9204 6.17806C13.1955 6.14366 13.4725 6.12593 13.7499 6.12498C15.2993 6.12512 16.8091 6.61521 18.0632 7.52516C18.6703 7.08422 19.3418 6.73953 20.054 6.50323C20.599 4.9914 21.6246 3.69999 22.9738 2.82691C22.5127 1.97344 21.8297 1.26029 20.9969 0.762732C20.1641 0.265172 19.2125 0.00165714 18.2424 0V0Z"></path><path d="M22.4429 6.13174C24.3844 6.15441 26.239 6.94074 27.6051 8.32053C28.9712 9.70033 29.7391 11.5626 29.7424 13.5043C29.7424 13.5441 29.7424 13.5905 29.7424 13.6304C30.4422 13.2149 31.0386 12.6461 31.4868 11.9668C31.935 11.2875 32.2233 10.5154 32.3301 9.7086C32.4368 8.90179 32.3591 8.08129 32.103 7.30883C31.8468 6.53637 31.4188 5.83206 30.8511 5.24891C30.2834 4.66575 29.5909 4.21894 28.8256 3.94208C28.0603 3.66522 27.2422 3.56553 26.4328 3.65052C25.6234 3.7355 24.8439 4.00294 24.1528 4.43271C23.4617 4.86248 22.877 5.44339 22.4429 6.13174Z"></path><path d="M13.7498 8.11574C12.7739 8.11801 11.8168 8.38532 10.9809 8.88912C10.145 9.39292 9.46166 10.1143 9.00379 10.9762C8.54592 11.8381 8.33075 12.8082 8.38124 13.7829C8.43174 14.7576 8.746 15.7002 9.29049 16.5102C10.5699 15.5233 12.1407 14.9889 13.7565 14.9906C14.2354 14.9926 14.713 15.0392 15.1832 15.1299C14.9353 14.0576 14.933 12.9431 15.1767 11.8698C15.4203 10.7965 15.9034 9.79216 16.59 8.93196C15.7396 8.39656 14.7547 8.11351 13.7498 8.11574Z"></path><path d="M13.7497 27.7581C14.7541 27.7564 15.7379 27.4737 16.5899 26.9419C15.5629 25.6673 14.9941 24.0846 14.9748 22.4478C14.9556 20.8111 15.487 19.2154 16.4837 17.917C16.3975 17.8042 16.3112 17.6914 16.2316 17.5719C15.4663 17.1694 14.6144 16.9598 13.7497 16.9614C12.3206 16.9614 10.9501 17.5291 9.93955 18.5397C8.92903 19.5502 8.36133 20.9207 8.36133 22.3498C8.36133 23.7789 8.92903 25.1495 9.93955 26.16C10.9501 27.1705 12.3206 27.7382 13.7497 27.7382V27.7581Z"></path><path d="M26.8358 19.3638C25.5572 20.3528 23.9864 20.8894 22.3699 20.8894C20.7533 20.8894 19.1825 20.3528 17.9039 19.3638C17.2999 20.2497 16.9783 21.2977 16.9815 22.3699C16.9815 23.7989 17.5492 25.1695 18.5597 26.18C19.5702 27.1905 20.9408 27.7582 22.3699 27.7582C23.7989 27.7582 25.1695 27.1905 26.18 26.18C27.1905 25.1695 27.7582 23.7989 27.7582 22.3699C27.7614 21.2977 27.4398 20.2497 26.8358 19.3638Z"></path><path d="M16.9814 13.5041C16.9814 14.5698 17.2975 15.6116 17.8896 16.4977C18.4816 17.3839 19.3232 18.0745 20.3078 18.4823C21.2924 18.8902 22.3758 18.9969 23.4211 18.789C24.4663 18.581 25.4264 18.0679 26.18 17.3143C26.9336 16.5607 27.4468 15.6006 27.6547 14.5553C27.8626 13.5101 27.7559 12.4267 27.3481 11.4421C26.9402 10.4575 26.2496 9.61591 25.3635 9.02383C24.4773 8.43175 23.4356 8.11572 22.3698 8.11572C20.9413 8.11748 19.5717 8.68575 18.5616 9.69588C17.5515 10.706 16.9832 12.0756 16.9814 13.5041Z"></path></g><defs><clipPath id="potionLogoClip"><rect width="36" height="35.8739" fill="white"></rect></clipPath></defs></svg>
         <span class="brand-wordmark">Potion</span>
       </a>
-      <button class="icon-btn-28" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <button class="icon-btn-28" id="btnToggleSidebar" title="Toggle sidebar" aria-label="Toggle sidebar" style="width:auto; padding:0 6px; gap:6px;">
+        <span class="mobile-menu-label">Menu</span>
         <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1.5 2C1.22386 2 1 2.22386 1 2.5V12.5C1 12.7761 1.22386 13 1.5 13H13.5C13.7761 13 14 12.7761 14 12.5V2.5C14 2.22386 13.7761 2 13.5 2H1.5ZM2 3H5V12H2V3ZM6 3H13V12H6V3Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
       </button>
     </div>
 
-    <button class="ws-switcher sidebar-hide-collapsed" id="btnWsInfo" title="Local sandbox workspace">
-      <span class="ws-left">
-        <span class="avatar-24">YS</span>
-        <span class="ws-name">Potion Lab</span>
-      </span>
-      <svg width="13" height="13" viewBox="0 0 15 15" fill="none" style="color:var(--icon-muted); flex:0 0 13px;"><path d="M3.13523 6.15803C3.3241 5.95657 3.64052 5.94637 3.84197 6.13523L7.5 9.56464L11.158 6.13523C11.3595 5.94637 11.6759 5.95657 11.8648 6.15803C12.0536 6.35949 12.0434 6.67591 11.842 6.86477L7.84197 10.6148C7.64964 10.7951 7.35036 10.7951 7.15803 10.6148L3.15803 6.86477C2.95657 6.67591 2.94637 6.35949 3.13523 6.15803Z" fill="currentColor"/></svg>
-    </button>
-
-    <div class="sidebar-hide-collapsed" style="display:flex; flex-direction:column; gap:2px; margin-top:4px;">
-      <button class="nav-item muted-route" data-potion-route="Search">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M10 6.5C10 8.433 8.433 10 6.5 10C4.567 10 3 8.433 3 6.5C3 4.567 4.567 3 6.5 3C8.433 3 10 4.567 10 6.5ZM9.30884 10.0159C8.53901 10.6318 7.56251 11 6.5 11C4.01472 11 2 8.98528 2 6.5C2 4.01472 4.01472 2 6.5 2C8.98528 2 11 4.01472 11 6.5C11 7.56251 10.6318 8.53901 10.0159 9.30884L12.8536 12.1464C13.0488 12.3417 13.0488 12.6583 12.8536 12.8536C12.6583 13.0488 12.3417 13.0488 12.1464 12.8536L9.30884 10.0159Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Search
+    <div class="sidebar-collapsible-mobile">
+      <button class="ws-switcher sidebar-hide-collapsed" id="btnWsInfo" title="Local sandbox workspace">
+        <span class="ws-left">
+          <span class="avatar-24">YS</span>
+          <span class="ws-name">Potion Lab</span>
         </span>
-      </button>
-      <button class="nav-item muted-route" data-potion-route="Bookmarks">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M3.5 2C3.22386 2 3 2.22386 3 2.5V13.5C3 13.6818 3.09864 13.8492 3.25762 13.9373C3.41659 14.0254 3.61087 14.0203 3.765 13.924L7.5 11.5896L11.235 13.924C11.3891 14.0203 11.5834 14.0254 11.7424 13.9373C11.9014 13.8492 12 13.6818 12 13.5V2.5C12 2.22386 11.7761 2 11.5 2H3.5ZM4 3H11V12.5979L7.765 10.576C7.60284 10.4747 7.39716 10.4747 7.235 10.576L4 12.5979V3Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Bookmarks
-        </span>
+        <svg width="13" height="13" viewBox="0 0 15 15" fill="none" style="color:var(--icon-muted); flex:0 0 13px;"><path d="M3.13523 6.15803C3.3241 5.95657 3.64052 5.94637 3.84197 6.13523L7.5 9.56464L11.158 6.13523C11.3595 5.94637 11.6759 5.95657 11.8648 6.15803C12.0536 6.35949 12.0434 6.67591 11.842 6.86477L7.84197 10.6148C7.64964 10.7951 7.35036 10.7951 7.15803 10.6148L3.15803 6.86477C2.95657 6.67591 2.94637 6.35949 3.13523 6.15803Z" fill="currentColor"/></svg>
       </button>
 
-      <div class="nav-item group-header" style="cursor:default;">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.18468 1.56536C7.37557 1.45491 7.62443 1.45491 7.81532 1.56536L13.185 4.67164C13.3792 4.78402 13.5 4.99124 13.5 5.21559V9.78441C13.5 10.0088 13.3792 10.216 13.185 10.3284L7.81532 13.4346C7.62443 13.5451 7.37557 13.5451 7.18468 13.4346L1.81503 10.3284C1.62078 10.216 1.5 10.0088 1.5 9.78441V5.21559C1.5 4.99124 1.62078 4.78402 1.81503 4.67164L7.18468 1.56536ZM2.5 5.9501V9.57618L7 12.1795V8.55346L2.5 5.9501ZM8 8.55346V12.1795L12.5 9.57618V5.9501L8 8.55346ZM12.0054 5.14338L7.5 2.53693L2.99463 5.14338L7.5 7.74982L12.0054 5.14338Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Materials
-        </span>
-      </div>
-      <div class="nav-children">
-        <button class="nav-item muted-route" data-potion-route="Raw Materials">Raw Materials</button>
-      </div>
+      <div class="sidebar-hide-collapsed" style="display:flex; flex-direction:column; gap:2px; margin-top:4px;">
+        <div class="nav-item group-header" style="cursor:default;">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1C7.77614 1 8 1.22386 8 1.5V13.5C8 13.7761 7.77614 14 7.5 14C7.22386 14 7 13.7761 7 13.5V1.5C7 1.22386 7.22386 1 7.5 1ZM3.5 6C3.77614 6 4 6.22386 4 6.5V13.5C4 13.7761 3.77614 14 3.5 14C3.22386 14 3 13.7761 3 13.5V6.5C3 6.22386 3.22386 6 3.5 6ZM11.5 4C11.7761 4 12 4.22386 12 4.5V13.5C12 13.7761 11.7761 14 11.5 14C11.2238 14 11 13.7761 11 13.5V4.5C11 4.22386 11.2238 4 11.5 4Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+            Insights
+          </span>
+        </div>
+        <div class="nav-children">
+          <button class="nav-item active" id="navScreen" data-tab="screen">Formula Screening</button>
+          <button class="nav-item" id="navIndexer" data-tab="review">
+            <span>Review Rules</span>
+            <span class="nav-beta">Local</span>
+          </button>
+          <button class="nav-item" id="navNewReg" data-tab="newreg">Index New Law</button>
+        </div>
 
-      <div class="nav-item group-header" style="cursor:default;">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M5.5 2C5.22386 2 5 2.22386 5 2.5C5 2.77614 5.22386 3 5.5 3H6V5.88197L2.61803 12.6459C2.46764 12.9467 2.68637 13.3 3.02263 13.3H11.9774C12.3136 13.3 12.5324 12.9467 12.382 12.6459L9 5.88197V3H9.5C9.77614 3 10 2.77614 10 2.5C10 2.22386 9.77614 2 9.5 2H5.5ZM7 3H8V6C8 6.1553 8.03615 6.30848 8.10557 6.44721L10.882 12H4.11803L6.89443 6.44721C6.96385 6.30848 7 6.1553 7 6V3Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Formulate
-        </span>
-      </div>
-      <div class="nav-children">
-        <button class="nav-item muted-route" data-potion-route="Projects">Projects</button>
         <div class="nav-sep"></div>
-        <button class="nav-item muted-route" data-potion-route="Virtual Formulation">
-          <span>Virtual Formulation</span>
-          <span class="nav-beta">Beta</span>
+
+        <div class="nav-item group-header" style="cursor:default; opacity:0.65;">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M5.5 2C5.22386 2 5 2.22386 5 2.5C5 2.77614 5.22386 3 5.5 3H6V5.88197L2.61803 12.6459C2.46764 12.9467 2.68637 13.3 3.02263 13.3H11.9774C12.3136 13.3 12.5324 12.9467 12.382 12.6459L9 5.88197V3H9.5C9.77614 3 10 2.77614 10 2.5C10 2.22386 9.77614 2 9.5 2H5.5ZM7 3H8V6C8 6.1553 8.03615 6.30848 8.10557 6.44721L10.882 12H4.11803L6.89443 6.44721C6.96385 6.30848 7 6.1553 7 6V3Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+            Potion App
+          </span>
+        </div>
+        <div class="nav-children" style="opacity:0.75;">
+          <button class="nav-item muted-route" data-potion-route="Raw Materials">Raw Materials</button>
+          <button class="nav-item muted-route" data-potion-route="Projects">Projects</button>
+          <button class="nav-item muted-route" data-potion-route="Virtual Formulation">
+            <span>Virtual Formulation</span>
+            <span class="nav-beta">Beta</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-footer sidebar-hide-collapsed">
+        <div class="nav-sep"></div>
+        <button class="nav-item" id="btnSaveProject">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5C7.77614 1.5 8 1.72386 8 2V8.29289L10.1464 6.14645C10.3417 5.95118 10.6583 5.95118 10.8536 6.14645C11.0488 6.34171 11.0488 6.65829 10.8536 6.85355L7.85355 9.85355C7.65829 10.0488 7.34171 10.0488 7.14645 9.85355L4.14645 6.85355C3.95118 6.65829 3.95118 6.34171 4.14645 6.14645C4.34171 5.95118 4.65829 5.95118 4.85355 6.14645L7 8.29289V2C7 1.72386 7.22386 1.5 7.5 1.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12H12V10.5C12 10.2239 12.2239 10 12.5 10C12.7761 10 13 10.2239 13 10.5V12.5C13 12.7761 12.7761 13 12.5 13H2.5C2.22386 13 2 12.7761 2 12.5V10.5C2 10.2239 2.22386 10 2.5 10Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+            Save Project
+          </span>
         </button>
-        <button class="nav-item muted-route" data-potion-route="Deformulate">Deformulate</button>
-      </div>
-
-      <div class="nav-item group-header" style="cursor:default;">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1C7.77614 1 8 1.22386 8 1.5V13.5C8 13.7761 7.77614 14 7.5 14C7.22386 14 7 13.7761 7 13.5V1.5C7 1.22386 7.22386 1 7.5 1ZM3.5 6C3.77614 6 4 6.22386 4 6.5V13.5C4 13.7761 3.77614 14 3.5 14C3.22386 14 3 13.7761 3 13.5V6.5C3 6.22386 3.22386 6 3.5 6ZM11.5 4C11.7761 4 12 4.22386 12 4.5V13.5C12 13.7761 11.7761 14 11.5 14C11.2238 14 11 13.7761 11 13.5V4.5C11 4.22386 11.2238 4 11.5 4Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Insights
-        </span>
-      </div>
-      <div class="nav-children">
-        <button class="nav-item" id="navScreen" data-tab="screen">INCI Screener</button>
-        <button class="nav-item active" id="navIndexer" data-tab="review">
-          <span>Regulatory Indexer</span>
-          <span class="nav-beta">Local</span>
+        <button class="nav-item" id="btnResumeProject">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.81825 1.18188C7.64251 1.00615 7.35759 1.00615 7.18185 1.18188L4.18185 4.18188C4.00611 4.35762 4.00611 4.64254 4.18185 4.81828C4.35759 4.99401 4.64251 4.99401 4.81825 4.81828L7.05005 2.58648V9.49996C7.05005 9.74849 7.25152 9.94996 7.50005 9.94996C7.74858 9.94996 7.95005 9.74849 7.95005 9.49996V2.58648L10.1819 4.81828C10.3576 4.99401 10.6425 4.99401 10.8182 4.81828C10.994 4.64254 10.994 4.35762 10.8182 4.18188L7.81825 1.18188ZM2.5 9.99997C2.77614 9.99997 3 10.2238 3 10.5V12C3 12.5538 3.44565 13 3.99635 13H11.0012C11.5529 13 12 12.5528 12 12V10.5C12 10.2238 12.2239 9.99997 12.5 9.99997C12.7761 9.99997 13 10.2238 13 10.5V12C13 13.104 12.1062 14 11.0012 14H3.99635C2.89019 14 2 13.103 2 12V10.5C2 10.2238 2.22386 9.99997 2.5 9.99997Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+            Resume Project
+          </span>
         </button>
-        <button class="nav-item" id="navNewReg" data-tab="newreg">Index New Law</button>
-      </div>
-    </div>
-
-    <div class="sidebar-spacer"></div>
-
-    <div class="sidebar-footer sidebar-hide-collapsed">
-      <div class="nav-sep"></div>
-      <button class="nav-item" id="btnSaveProject">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5C7.77614 1.5 8 1.72386 8 2V8.29289L10.1464 6.14645C10.3417 5.95118 10.6583 5.95118 10.8536 6.14645C11.0488 6.34171 11.0488 6.65829 10.8536 6.85355L7.85355 9.85355C7.65829 10.0488 7.34171 10.0488 7.14645 9.85355L4.14645 6.85355C3.95118 6.65829 3.95118 6.34171 4.14645 6.14645C4.34171 5.95118 4.65829 5.95118 4.85355 6.14645L7 8.29289V2C7 1.72386 7.22386 1.5 7.5 1.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12H12V10.5C12 10.2239 12.2239 10 12.5 10C12.7761 10 13 10.2239 13 10.5V12.5C13 12.7761 12.7761 13 12.5 13H2.5C2.22386 13 2 12.7761 2 12.5V10.5C2 10.2239 2.22386 10 2.5 10Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Save Project
-        </span>
-      </button>
-      <button class="nav-item" id="btnResumeProject">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.81825 1.18188C7.64251 1.00615 7.35759 1.00615 7.18185 1.18188L4.18185 4.18188C4.00611 4.35762 4.00611 4.64254 4.18185 4.81828C4.35759 4.99401 4.64251 4.99401 4.81825 4.81828L7.05005 2.58648V9.49996C7.05005 9.74849 7.25152 9.94996 7.50005 9.94996C7.74858 9.94996 7.95005 9.74849 7.95005 9.49996V2.58648L10.1819 4.81828C10.3576 4.99401 10.6425 4.99401 10.8182 4.81828C10.994 4.64254 10.994 4.35762 10.8182 4.18188L7.81825 1.18188ZM2.5 9.99997C2.77614 9.99997 3 10.2238 3 10.5V12C3 12.5538 3.44565 13 3.99635 13H11.0012C11.5529 13 12 12.5528 12 12V10.5C12 10.2238 12.2239 9.99997 12.5 9.99997C12.7761 9.99997 13 10.2238 13 10.5V12C13 13.104 12.1062 14 11.0012 14H3.99635C2.89019 14 2 13.103 2 12V10.5C2 10.2238 2.22386 9.99997 2.5 9.99997Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Resume Project
-        </span>
-      </button>
-      <input type="file" id="fileResumeProject" accept=".json" class="hidden" />
-      <a class="nav-item" href="./potion-reg-indexer.zip" download style="text-decoration:none; color:var(--accent-11); font-weight:500;">
-        <span class="nav-item-left">
-          <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5C7.77614 1.5 8 1.72386 8 2V8.29289L10.1464 6.14645C10.3417 5.95118 10.6583 5.95118 10.8536 6.14645C11.0488 6.34171 11.0488 6.65829 10.8536 6.85355L7.85355 9.85355C7.65829 10.0488 7.34171 10.0488 7.14645 9.85355L4.14645 6.85355C3.95118 6.65829 3.95118 6.34171 4.14645 6.14645C4.34171 5.95118 4.65829 5.95118 4.85355 6.14645L7 8.29289V2C7 1.72386 7.22386 1.5 7.5 1.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12H12V10.5C12 10.2239 12.2239 10 12.5 10C12.7761 10 13 10.2239 13 10.5V12.5C13 12.7761 12.7761 13 12.5 13H2.5C2.22386 13 2 12.7761 2 12.5V10.5C2 10.2239 2.22386 10 2.5 10Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
-          Download Kit (.zip)
-        </span>
-      </a>
-      <div style="padding: 6px 8px 2px 8px; display:flex; align-items:center; justify-content:space-between; gap:6px;">
-        <span class="badge pass">● Local · Offline</span>
-        <span class="badge" id="regBadge">EU 2026/909</span>
+        <input type="file" id="fileResumeProject" accept=".json" class="hidden" />
+        <a class="nav-item" href="./potion-reg-indexer.zip" download style="text-decoration:none; color:var(--accent-11); font-weight:500;">
+          <span class="nav-item-left">
+            <svg class="nav-icon" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5C7.77614 1.5 8 1.72386 8 2V8.29289L10.1464 6.14645C10.3417 5.95118 10.6583 5.95118 10.8536 6.14645C11.0488 6.34171 11.0488 6.65829 10.8536 6.85355L7.85355 9.85355C7.65829 10.0488 7.34171 10.0488 7.14645 9.85355L4.14645 6.85355C3.95118 6.65829 3.95118 6.34171 4.14645 6.14645C4.34171 5.95118 4.65829 5.95118 4.85355 6.14645L7 8.29289V2C7 1.72386 7.22386 1.5 7.5 1.5ZM2.5 10C2.77614 10 3 10.2239 3 10.5V12H12V10.5C12 10.2239 12.2239 10 12.5 10C12.7761 10 13 10.2239 13 10.5V12.5C13 12.7761 12.7761 13 12.5 13H2.5C2.22386 13 2 12.7761 2 12.5V10.5C2 10.2239 2.22386 10 2.5 10Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+            Download Kit (.zip)
+          </span>
+        </a>
+        <div style="padding: 6px 8px 2px 8px; display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+          <span class="badge pass">● Local · Offline</span>
+          <span class="badge" id="regBadge">EU 2026/909</span>
+        </div>
       </div>
     </div>
   </aside>
@@ -738,8 +772,8 @@
        MAIN CONTENT COLUMN (WHITE CANVAS, BACK BUTTON, TITLE, UNDERLINE TABS)
        ======================================================================= -->
   <div class="main-content">
-    <div class="back-row">
-      <button class="btn ghost" id="btnBackGhost">← Back to Insights</button>
+    <div class="back-row hidden" id="backRow">
+      <button class="btn ghost" id="btnBackGhost">← Back to Formula Screening</button>
     </div>
 
     <header class="page-header">
@@ -795,7 +829,9 @@
       <div class="screen-grid">
         <section class="card">
           <h2 class="card-title" id="demoHeading">1. Fragranced Body Lotion</h2>
-          <p class="meta-text" id="demoSub" style="margin:0 0 14px 0;">Edit any parameter below — results recompute live from the indexed rules with zero AI.</p>
+          <p class="meta-text" id="demoSub" style="margin:0 0 10px 0;">Edit any parameter below — results recompute live from the indexed rules with zero AI.</p>
+
+          <div id="quickFlipBox" class="flip-panel"></div>
 
           <div class="field-grid">
             <div class="field">
@@ -858,8 +894,6 @@
 
           <h3 class="section-label">Ingredients &amp; Supplier Evidence</h3>
           <div id="simIngredients"></div>
-
-          <div id="quickFlipBox" class="flip-panel"></div>
         </section>
 
         <section class="card-flat">
@@ -868,7 +902,7 @@
 
           <div class="callout-neutral">
             <span>
-              <strong>Live-data acceptance test:</strong> Open <a href="#review" class="inline-link" id="linkToReviewFromTest">Review Rules</a>, lower Body Lotion Benzyl Salicylate from <code>0.7</code> to <code>0.55</code>, and return here — the verdict updates immediately from the indexed JSON.
+              <strong>Try editing a rule live:</strong> Open <a href="#review" class="inline-link" id="linkToReviewFromTest">Review Rules</a>, lower Body Lotion Benzyl Salicylate from <code>0.7</code> to <code>0.55</code>, and return here — screening updates immediately from your edited rule.
             </span>
           </div>
         </section>
@@ -881,7 +915,7 @@
     <main id="view-review" class="view">
       <div class="callout-warn" id="headlineCatchBox">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
-          <div style="flex:1; min-width:260px;">
+          <div style="flex:1; min-width:220px;">
             <div style="font-weight:700; margin-bottom:2px;" id="catchTitle">Real Audit Catch: EUR-Lex HTML Dropped Footnote (**) on 40 Rules</div>
             <div style="font-size:13px;" id="catchSubtitle"></div>
           </div>
@@ -906,8 +940,8 @@
         <aside class="pane">
           <div class="pane-head">
             <div class="section-label" style="margin-bottom:6px;">Audit Decisions &amp; Rules</div>
-            <input type="text" id="ruleSearch" placeholder="Search INCI, CAS, rule ID..." style="width:100%; height:30px; padding:4px 8px; border:1px solid var(--border-legacy-input); border-radius:var(--radius-2); margin-bottom:6px; font-size:13px;" />
-            <select id="ruleFilter" style="width:100%; height:30px; padding:3px 8px; border:1px solid var(--border-legacy-input); border-radius:var(--radius-2); font-size:13px; background:#fff;">
+            <input type="text" id="ruleSearch" aria-label="Search rules" placeholder="Search INCI, CAS, rule ID..." style="width:100%; height:30px; padding:4px 8px; border:1px solid var(--border-legacy-input); border-radius:var(--radius-2); margin-bottom:6px; font-size:13px;" />
+            <select id="ruleFilter" aria-label="Filter rules" style="width:100%; height:30px; padding:3px 8px; border:1px solid var(--border-legacy-input); border-radius:var(--radius-2); font-size:13px; background:#fff;">
               <option value="all">All Rules</option>
               <option value="pending">Pending Sign-Off</option>
               <option value="corrected">Auditor Corrections</option>
@@ -929,7 +963,7 @@
               <div class="meta-text" style="font-family:var(--font-mono);" id="editRuleId"></div>
               <div style="font-weight:700; font-size:15px; line-height:20px;" id="editRuleTitle"></div>
             </div>
-            <div style="display:flex; gap:6px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn pass-solid sm" id="btnApproveRule">Approve</button>
               <button class="btn neutral-outline sm" id="btnDeferRule">Defer</button>
               <button class="btn fail-soft sm" id="btnRejectRule">Reject</button>
@@ -953,13 +987,13 @@
     </main>
 
     <!-- =====================================================================
-         TAB 3: INDEX NEW REGULATION WIZARD (ZERO TERMINAL)
+         TAB 3: INDEX NEW REGULATION WIZARD
          ===================================================================== -->
     <main id="view-newreg" class="view">
       <div class="callout-info">
         <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style="flex:0 0 15px; margin-top:2px;"><path d="M7.49991 0.876892C3.84222 0.876892 0.877075 3.84204 0.877075 7.49972C0.877075 11.1574 3.84222 14.1226 7.49991 14.1226C11.1576 14.1226 14.1227 11.1574 14.1227 7.49972C14.1227 3.84204 11.1576 0.876892 7.49991 0.876892ZM1.82707 7.49972C1.82707 4.36671 4.36689 1.82689 7.49991 1.82689C10.6329 1.82689 13.1727 4.36671 13.1727 7.49972C13.1727 10.6327 10.6329 13.1726 7.49991 13.1726C4.36689 13.1726 1.82707 10.6327 1.82707 7.49972ZM8.24992 4.49999C8.24992 4.9142 7.91413 5.24999 7.49992 5.24999C7.08571 5.24999 6.74992 4.9142 6.74992 4.49999C6.74992 4.08577 7.08571 3.74999 7.49992 3.74999C7.91413 3.74999 8.24992 4.08577 8.24992 4.49999ZM6.00003 5.99999H6.50003H7.50003C7.77618 5.99999 8.00003 6.22384 8.00003 6.49999V9.99999H8.50003H9.00003V11H8.50003H7.50003H6.50003H6.00003V9.99999H6.50003H7.00003V6.99999H6.50003H6.00003V5.99999Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"/></svg>
         <div>
-          <strong>Zero-terminal replication workflow:</strong> Drop any public regulatory document below, run extraction in Model A (e.g., Claude) and an independent audit in Model B (e.g., ChatGPT or Gemini), then bring the outputs back here. Review, deterministic validation, screening, and export all run locally offline. Use only public regulations in external AI chats.
+          <strong>Index another public regulation right in your browser:</strong> Paste or upload an official document below, run extraction in Model A (e.g., Claude) and an independent verification pass in Model B (e.g., ChatGPT or Gemini), then bring the JSON back here to validate, review, and export. Use only public regulations in external AI chats.
         </div>
       </div>
 
@@ -968,8 +1002,8 @@
           <h3 class="section-label"><span class="step-badge">1</span>Load Official Source Text</h3>
           <p class="meta-text" style="margin:0 0 10px 0;">Numbers every line automatically and checks for dropped footnote paragraphs before extraction.</p>
           <div class="field" style="margin-bottom:8px;">
-            <label for="wizRegId">Regulation ID</label>
-            <input type="text" id="wizRegId" placeholder="e.g. Commission Regulation (EU) 2027/123" />
+            <label for="wizRegId">Regulation Source ID</label>
+            <input type="text" id="wizRegId" placeholder="e.g. EU-2027-123" />
           </div>
           <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <button class="btn outline sm" id="btnUploadSourceFile">Upload .txt File</button>
@@ -986,7 +1020,7 @@
 
           <div class="divider"></div>
           <h3 class="section-label"><span class="step-badge">3</span>Paste or Upload Model A's JSON</h3>
-          <p class="meta-text" style="margin:0 0 8px 0;">Strips Markdown fences, detects truncated output, and runs all deterministic checks.</p>
+          <p class="meta-text" style="margin:0 0 8px 0;">Strips Markdown fences, detects truncated output, and runs deterministic source &amp; schema checks.</p>
           <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <button class="btn outline sm" id="btnUploadPass1">Upload Pass 1 .json</button>
             <input type="file" id="filePass1Json" accept=".json" class="hidden" />
@@ -999,12 +1033,12 @@
 
         <section class="card">
           <h3 class="section-label"><span class="step-badge">4</span>Independent Audit in Model B (Fresh Chat, Different Model)</h3>
-          <p class="meta-text" style="margin:0 0 8px 0;">Never let the same model grade its own homework. If Claude ran Pass 1, paste this into ChatGPT or Gemini.</p>
+          <p class="meta-text" style="margin:0 0 8px 0;">Use a second model family in a fresh chat to cross-check the extraction against the line-numbered official source text.</p>
           <button class="btn solid" id="btnCopyPrompt2">Copy Independent Audit Prompt</button>
 
           <div class="divider"></div>
           <h3 class="section-label"><span class="step-badge">5</span>Paste Model B's Findings &amp; Resolve</h3>
-          <p class="meta-text" style="margin:0 0 8px 0;">Verifies the current value before applying any patch and records the independent audit trail.</p>
+          <p class="meta-text" style="margin:0 0 8px 0;">Verifies current values before applying patches and saves your accept/keep audit trail.</p>
           <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
             <button class="btn solid sm" id="btnParseAudit">Parse Auditor Findings</button>
             <button class="btn neutral-outline sm" id="btnDownloadAllDrafts">Download All Rules (Drafts)</button>
@@ -1017,7 +1051,7 @@
     </main>
 
     <footer class="callout-neutral">
-      <span>Amendment-only prototype scoped to indexed provisions of Commission Regulation (EU) 2026/909 + May 5 &amp; May 8 Corrigenda. Reserve full compliance conclusions for the consolidated EU 1223/2009 rulebook and regulatory review.</span>
+      <span id="footerScopeText">Amendment-only prototype scoped to indexed provisions of Commission Regulation (EU) 2026/909 + May 5 &amp; May 8 Corrigenda. Reserve full compliance conclusions for the consolidated EU 1223/2009 rulebook and regulatory review.</span>
       <span>Standalone local file · Zero production database access</span>
     </footer>
   </div>
@@ -1110,7 +1144,14 @@
     const rem = sum % 11;
     return rem !== 10 && rem === check;
   }
-  function isIsoDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + "T00:00:00Z")); }
+  function isIsoDate(s) {
+    if (typeof s !== "string") return false;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === mo && dt.getUTCDate() === d;
+  }
   function normWs(s) { return String(s || "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim(); }
 
   function checkFootnotesComplete(lines) {
@@ -1149,9 +1190,94 @@
     return errs;
   }
 
+  function validateSingleRule(r, entryMap, sourcesMap) {
+    const errs = [];
+    if (!r || typeof r !== "object" || !r.rule_id) return ["Rule missing rule_id."];
+    const p = entryMap ? entryMap.get(r.entry_id) : null;
+    if (entryMap && !p) errs.push(r.rule_id + ": unknown entry_id " + r.entry_id);
+    else if (p) {
+      if (r.annex !== p.annex) errs.push(r.rule_id + ": annex mismatch vs parent.");
+      if (r.ref_number !== p.ref_number) errs.push(r.rule_id + ": ref_number mismatch vs parent.");
+    }
+    if (!r.product_scope || !r.limit || !r.effective_dates || !r.workflow) {
+      errs.push(r.rule_id + ": missing required nested object.");
+      return errs;
+    }
+    const v = r.limit.value;
+    if (v !== null && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
+      errs.push(r.rule_id + ": invalid limit.value " + JSON.stringify(v));
+    }
+    if (r.rule_type === "max_concentration" && (r.limit.operator !== "<=" || !(typeof v === "number" && Number.isFinite(v) && v > 0))) {
+      errs.push(r.rule_id + ": max_concentration requires '<=' and positive number.");
+    }
+    if (r.rule_type === "allergen_disclosure" && (r.limit.operator !== ">" || !(typeof v === "number" && Number.isFinite(v) && v > 0))) {
+      errs.push(r.rule_id + ": allergen_disclosure requires '>' and positive number.");
+    }
+    if ((r.rule_type === "impurity_limit" || r.rule_type === "raw_material_spec") && (r.limit.operator === "<=" || r.limit.operator === "<") && !(typeof v === "number" && Number.isFinite(v) && v > 0)) {
+      errs.push(r.rule_id + ": " + r.rule_type + " requires positive numeric limit.value.");
+    }
+    if (!isIsoDate(r.effective_dates.placing_on_market)) errs.push(r.rule_id + ": invalid placing_on_market date.");
+    if (r.effective_dates.making_available) {
+      if (!isIsoDate(r.effective_dates.making_available)) errs.push(r.rule_id + ": invalid making_available date.");
+      else if (r.effective_dates.making_available < r.effective_dates.placing_on_market) {
+        errs.push(r.rule_id + ": making_available < placing_on_market.");
+      }
+    }
+    for (const c of (r.cas_numbers || [])) if (!isValidCAS(c)) errs.push(r.rule_id + ": invalid CAS " + c);
+    if (!Array.isArray(r.evidence) || !r.evidence.length) {
+      errs.push(r.rule_id + ": missing evidence spans.");
+    } else {
+      for (const ev of r.evidence) {
+        if (!ev || typeof ev !== "object") {
+          errs.push(r.rule_id + ": malformed evidence span.");
+          continue;
+        }
+        if (typeof ev.source_id !== "string" || !ev.source_id.trim()) {
+          errs.push(r.rule_id + ": evidence span missing source_id.");
+          continue;
+        }
+        if (!Number.isInteger(ev.start_line) || !Number.isInteger(ev.end_line) || ev.start_line < 1 || ev.end_line < ev.start_line) {
+          errs.push(r.rule_id + ": invalid evidence line range L" + ev.start_line + "-L" + ev.end_line + ".");
+          continue;
+        }
+        const qNorm = normWs(ev.quote);
+        if (!qNorm) {
+          errs.push(r.rule_id + ": evidence span at " + ev.source_id + " L" + ev.start_line + "-L" + ev.end_line + " has empty quote.");
+          continue;
+        }
+        if (sourcesMap) {
+          if (!Object.prototype.hasOwnProperty.call(sourcesMap, ev.source_id)) {
+            errs.push(r.rule_id + ": unknown evidence source_id '" + ev.source_id + "' (not found in loaded source text).");
+            continue;
+          }
+          const lines = sourcesMap[ev.source_id];
+          if (!Array.isArray(lines) || ev.end_line > lines.length) {
+            errs.push(r.rule_id + ": evidence range L" + ev.start_line + "-L" + ev.end_line + " out of bounds for " + ev.source_id + " (" + (lines ? lines.length : 0) + " lines).");
+            continue;
+          }
+          const span = normWs(lines.slice(ev.start_line - 1, ev.end_line).join(" "));
+          if (!span.includes(qNorm)) {
+            errs.push(r.rule_id + ": evidence quote not found verbatim at " + ev.source_id + " L" + ev.start_line + "-L" + ev.end_line);
+          }
+        }
+      }
+    }
+    return errs;
+  }
+
   function validateDatasetInBrowser(ds, sourcesMap) {
     const errs = [];
-    if (!ds || typeof ds !== "object") return ["Root JSON must be an object."];
+    if (!ds || typeof ds !== "object" || Array.isArray(ds)) return ["Root JSON must be an object."];
+    if (!ds.metadata || typeof ds.metadata !== "object") {
+      errs.push("metadata object is required.");
+    } else {
+      if (typeof ds.metadata.regulation_id !== "string" || !ds.metadata.regulation_id.trim()) {
+        errs.push("metadata.regulation_id must be a non-empty string.");
+      }
+      if (!Array.isArray(ds.metadata.sources) || !ds.metadata.sources.length) {
+        errs.push("metadata.sources must be a non-empty array.");
+      }
+    }
     if (!Array.isArray(ds.entries) || !ds.entries.length) errs.push("entries must be a non-empty array.");
     if (!Array.isArray(ds.rules) || !ds.rules.length) errs.push("rules must be a non-empty array.");
     if (errs.length) return errs;
@@ -1170,47 +1296,7 @@
       if (!r || !r.rule_id) { errs.push("Rule missing rule_id."); continue; }
       if (ruleIds.has(r.rule_id)) errs.push("Duplicate rule_id: " + r.rule_id);
       ruleIds.add(r.rule_id);
-      const p = entryMap.get(r.entry_id);
-      if (!p) errs.push(r.rule_id + ": unknown entry_id " + r.entry_id);
-      else {
-        if (r.annex !== p.annex) errs.push(r.rule_id + ": annex mismatch vs parent.");
-        if (r.ref_number !== p.ref_number) errs.push(r.rule_id + ": ref_number mismatch vs parent.");
-      }
-      if (!r.product_scope || !r.limit || !r.effective_dates || !r.workflow) {
-        errs.push(r.rule_id + ": missing required nested object.");
-        continue;
-      }
-      const v = r.limit.value;
-      if (v !== null && (typeof v !== "number" || !Number.isFinite(v) || v < 0)) {
-        errs.push(r.rule_id + ": invalid limit.value " + JSON.stringify(v));
-      }
-      if (r.rule_type === "max_concentration" && (r.limit.operator !== "<=" || !(typeof v === "number" && v > 0))) {
-        errs.push(r.rule_id + ": max_concentration requires '<=' and positive number.");
-      }
-      if (r.rule_type === "allergen_disclosure" && (r.limit.operator !== ">" || !(typeof v === "number" && v > 0))) {
-        errs.push(r.rule_id + ": allergen_disclosure requires '>' and positive number.");
-      }
-      if (!isIsoDate(r.effective_dates.placing_on_market)) errs.push(r.rule_id + ": invalid placing_on_market date.");
-      if (r.effective_dates.making_available) {
-        if (!isIsoDate(r.effective_dates.making_available)) errs.push(r.rule_id + ": invalid making_available date.");
-        else if (r.effective_dates.making_available < r.effective_dates.placing_on_market) {
-          errs.push(r.rule_id + ": making_available < placing_on_market.");
-        }
-      }
-      for (const c of (r.cas_numbers || [])) if (!isValidCAS(c)) errs.push(r.rule_id + ": invalid CAS " + c);
-      if (!Array.isArray(r.evidence) || !r.evidence.length) {
-        errs.push(r.rule_id + ": missing evidence spans.");
-      } else if (sourcesMap) {
-        for (const ev of r.evidence) {
-          const lines = sourcesMap[ev.source_id];
-          if (lines && ev.start_line >= 1 && ev.end_line <= lines.length) {
-            const span = normWs(lines.slice(ev.start_line - 1, ev.end_line).join(" "));
-            if (!span.includes(normWs(ev.quote))) {
-              errs.push(r.rule_id + ": evidence quote not found verbatim at " + ev.source_id + " L" + ev.start_line + "-L" + ev.end_line);
-            }
-          }
-        }
-      }
+      errs.push(...validateSingleRule(r, entryMap, sourcesMap));
     }
     return errs;
   }
@@ -1291,8 +1377,10 @@
       quickFlip: {
         label: "Test the exact boundary (0.06% + 0.04% = 0.10%) or switch age to Kids <= 6 years:",
         btn: "Drop 2nd Salt to 0.04% →",
+        altBtn: "← Restore 2nd Salt to 0.05%",
         action: () => {
           state.sim.ingredients[1].conc = state.sim.ingredients[1].conc === 0.05 ? 0.04 : 0.05;
+          renderQuickFlip();
           renderSimIngredients();
           runScreening();
         }
@@ -1651,6 +1739,7 @@
     box.appendChild(mk("span", { className: "flip-panel-text" }, qf.label));
     let btnLabel = qf.btn;
     if (state.activeDemo === "lotion" && state.sim.category === "hand_cream") btnLabel = qf.altBtn;
+    if (state.activeDemo === "mouthwash" && state.sim.ingredients[1] && state.sim.ingredients[1].conc === 0.04) btnLabel = qf.altBtn;
     if (state.activeDemo === "deo" && state.sim.category === "face_makeup") btnLabel = qf.altBtn;
     box.appendChild(mk("button", { className: "btn solid", onClick: qf.action }, btnLabel));
   }
@@ -1667,18 +1756,22 @@
 
       const row = mk("div", { className: "field-grid", style: "margin-bottom:0;" });
       const fConc = mk("div", { className: "field" });
-      fConc.appendChild(mk("label", null, "Concentration (% w/w)"));
-      const inp = mk("input", { type: "number", step: "0.01", min: "0", max: "100", value: String(ing.conc) });
+      const concId = "simIngConc_" + idx;
+      fConc.appendChild(mk("label", { for: concId }, "Concentration (% w/w)"));
+      const inp = mk("input", { id: concId, type: "number", step: "0.01", min: "0", max: "100", value: ing.conc === null || ing.conc === undefined ? "" : String(ing.conc) });
       inp.addEventListener("input", () => {
-        state.sim.ingredients[idx].conc = parseFloat(inp.value) || 0;
+        const raw = inp.value.trim();
+        state.sim.ingredients[idx].conc = raw === "" ? null : Number(raw);
+        if (state.activeDemo === "mouthwash") renderQuickFlip();
         runScreening();
       });
       fConc.appendChild(inp);
       row.appendChild(fConc);
 
       const fFunc = mk("div", { className: "field" });
-      fFunc.appendChild(mk("label", null, "Function"));
-      const sel = mk("select");
+      const funcId = "simIngFunc_" + idx;
+      fFunc.appendChild(mk("label", { for: funcId }, "Function"));
+      const sel = mk("select", { id: funcId });
       [["fragrance", "Fragrance / aromatic"], ["plasticizer", "Plasticizer / film former"], ["oral_active", "Oral care active"], ["mattifier", "Mattifier / absorbent"], ["uv_filter", "UV Filter"], ["preservative", "Preservative"], ["non_preservative", "Non-preservative (other)"]].forEach(([val, lbl]) => {
         const opt = mk("option", { value: val }, lbl);
         if (ing.func === val) opt.selected = true;
@@ -1693,15 +1786,17 @@
 
       if (ing.coa_label) {
         const fCoa = mk("div", { className: "field full" });
-        fCoa.appendChild(mk("label", null, ing.coa_label + " (blank = missing CoA)"));
-        const coaInp = mk("input", { type: "number", step: "0.1", min: "0", placeholder: "Leave empty to simulate missing supplier CoA", value: ing.coa_present && ing.coa_value !== null ? String(ing.coa_value) : "" });
+        const coaId = "simIngCoa_" + idx;
+        fCoa.appendChild(mk("label", { for: coaId }, ing.coa_label + " (blank = missing CoA)"));
+        const coaInp = mk("input", { id: coaId, type: "number", step: "0.1", min: "0", placeholder: "Leave empty to simulate missing supplier CoA", value: ing.coa_present && ing.coa_value !== null ? String(ing.coa_value) : "" });
         coaInp.addEventListener("input", () => {
-          if (coaInp.value.trim() === "") {
+          const raw = coaInp.value.trim();
+          if (raw === "") {
             state.sim.ingredients[idx].coa_present = false;
             state.sim.ingredients[idx].coa_value = null;
           } else {
             state.sim.ingredients[idx].coa_present = true;
-            state.sim.ingredients[idx].coa_value = parseFloat(coaInp.value);
+            state.sim.ingredients[idx].coa_value = Number(raw);
           }
           runScreening();
         });
@@ -1714,35 +1809,101 @@
     });
   }
 
+  function getRegShortName() {
+    const raw = (state.dataset && state.dataset.metadata && state.dataset.metadata.regulation_id) || "Loaded Regulation";
+    return raw.replace(/^Commission Regulation\s*/i, "");
+  }
+
+  function validateSimInputs(sim) {
+    const errs = [];
+    if (!isIsoDate(sim.date)) {
+      errs.push("Screening Date must be a valid calendar date (YYYY-MM-DD).");
+    }
+    for (const ing of (sim.ingredients || [])) {
+      if (ing.conc === null || ing.conc === "" || typeof ing.conc !== "number" || !Number.isFinite(ing.conc) || ing.conc < 0 || ing.conc > 100) {
+        errs.push(ing.name + ": concentration must be between 0% and 100% w/w.");
+      }
+      if (ing.coa_present && ing.coa_label) {
+        if (ing.coa_value === null || typeof ing.coa_value !== "number" || !Number.isFinite(ing.coa_value) || ing.coa_value < 0) {
+          errs.push(ing.name + ": supplier CoA value must be 0 or greater (or leave blank to simulate missing CoA).");
+        } else if (ing.coa_unit === "percent_w_w" && ing.coa_value > 100) {
+          errs.push(ing.name + ": supplier CoA percentage must be between 0% and 100%.");
+        }
+      }
+    }
+    return errs;
+  }
+
   function runScreening() {
     if (!state.sim) return;
+    const regShort = getRegShortName();
+    const banner = document.getElementById("verdictBanner");
+    const resWrap = document.getElementById("screeningResults");
+    clearEl(banner);
+    clearEl(resWrap);
+
+    const inputErrors = validateSimInputs(state.sim);
+    if (inputErrors.length) {
+      banner.className = "verdict-box fail";
+      const left = mk("div");
+      left.appendChild(mk("div", { className: "verdict-heading" }, "Incomplete or Invalid Formula Input"));
+      left.appendChild(mk("div", { style: "font-size:12px; margin-top:2px;" },
+        "Fix " + inputErrors.length + " input error(s) before relying on a screening result · Scope: " + regShort
+      ));
+      banner.appendChild(left);
+      banner.appendChild(mk("span", { className: "badge fail" }, "Input Error"));
+      const box = mk("div", { className: "callout-warn", style: "margin-bottom:0; background:var(--fail-bg); border-color:var(--fail-border); color:var(--fail-text);" });
+      const list = mk("div");
+      list.appendChild(mk("strong", null, "Screening paused — invalid formula parameters:"));
+      inputErrors.forEach(er => list.appendChild(mk("div", { style: "margin-top:4px;" }, "• " + er)));
+      box.appendChild(list);
+      resWrap.appendChild(box);
+      return;
+    }
+
     const findings = evaluateFormula(state.sim, state.dataset.rules);
     const hasFail = findings.some(f => f.severity === "fail");
     const hasWarn = findings.some(f => f.severity === "warn");
+    const allInfoOnly = findings.length > 0 && findings.every(f => f.severity === "info");
+    const eventLabel = state.sim.event === "placing_on_market" ? "First Placement" : "Sell-Through";
 
-    const banner = document.getElementById("verdictBanner");
-    clearEl(banner);
-    banner.className = "verdict-box " + (hasFail ? "fail" : hasWarn ? "warn" : "pass");
-    const left = mk("div");
-    left.appendChild(mk("div", { className: "verdict-heading" },
-      hasFail ? "Non-Compliant Under Indexed Provisions" :
-      hasWarn ? "Action or Evidence Required (No Concentration Violation)" :
-      "Within Indexed EU 2026/909 Limits"
-    ));
-    left.appendChild(mk("div", { style: "font-size:12px; margin-top:2px;" },
-      "Evaluated " + findings.length + " matching rule(s) · " +
-      (state.sim.event === "placing_on_market" ? "First Placement" : "Sell-Through") + " on " + state.sim.date + " · Scope: EU 2026/909 only"
-    ));
-    banner.appendChild(left);
-    banner.appendChild(mk("span", { className: "badge" }, "Deterministic · 0 AI Calls"));
-
-    const resWrap = document.getElementById("screeningResults");
-    clearEl(resWrap);
     if (!findings.length) {
+      banner.className = "verdict-box neutral";
+      const left = mk("div");
+      left.appendChild(mk("div", { className: "verdict-heading" }, "No Indexed Rules Matched"));
+      left.appendChild(mk("div", { style: "font-size:12px; margin-top:2px;" },
+        "Evaluated 0 matching rules · " + eventLabel + " on " + state.sim.date + " · Scope: " + regShort + " only"
+      ));
+      banner.appendChild(left);
+      banner.appendChild(mk("span", { className: "badge" }, "Unmatched · Not Cleared"));
       resWrap.appendChild(mk("div", { className: "callout-warn", style: "margin-bottom:0;" },
-        "No indexed EU 2026/909 provisions matched this formula combination. Unmatched formulas are not a blanket compliance clearance — check consolidated Regulation (EC) No 1223/2009."
+        "No indexed " + regShort + " provisions matched this formula combination. Unmatched formulas are not a compliance clearance — check consolidated Regulation (EC) No 1223/2009."
       ));
       return;
+    }
+
+    if (allInfoOnly) {
+      banner.className = "verdict-box info";
+      const left = mk("div");
+      left.appendChild(mk("div", { className: "verdict-heading" }, "Restrictions Not Yet Effective on " + state.sim.date));
+      left.appendChild(mk("div", { style: "font-size:12px; margin-top:2px;" },
+        "Evaluated " + findings.length + " future-dated rule(s) · " + eventLabel + " on " + state.sim.date + " · Scope: " + regShort + " only"
+      ));
+      banner.appendChild(left);
+      banner.appendChild(mk("span", { className: "badge info" }, "Transition Period"));
+    } else {
+      banner.className = "verdict-box " + (hasFail ? "fail" : hasWarn ? "warn" : "pass");
+      const left = mk("div");
+      left.appendChild(mk("div", { className: "verdict-heading" },
+        hasFail ? "Non-Compliant Under Indexed Provisions" :
+        hasWarn ? "Action or Evidence Required (No Concentration Violation)" :
+        "Within Indexed " + regShort + " Limits"
+      ));
+      left.appendChild(mk("div", { style: "font-size:12px; margin-top:2px;" },
+        "Evaluated " + findings.length + " matching rule(s) · " + eventLabel + " on " + state.sim.date + " · Scope: " + regShort + " only"
+      ));
+      banner.appendChild(left);
+      banner.appendChild(mk("span", { className: "badge" }, "Deterministic · 0 AI Calls"));
     }
 
     for (const f of findings) {
@@ -1770,13 +1931,23 @@
     }
   }
 
+  function ensureSourceForRule(rule) {
+    if (!rule || !Array.isArray(rule.evidence) || !rule.evidence.length) return;
+    const hasMatchInActive = state.sources[state.activeSourceId] && rule.evidence.some(ev => ev.source_id === state.activeSourceId);
+    if (!hasMatchInActive) {
+      const firstAvail = rule.evidence.find(ev => ev && state.sources[ev.source_id]);
+      if (firstAvail) state.activeSourceId = firstAvail.source_id;
+    }
+  }
+
   function jumpToRule(ruleId) {
     state.selectedRuleId = ruleId;
     state.activeGroupId = null;
     document.getElementById("ruleFilter").value = "all";
     document.getElementById("ruleSearch").value = "";
-    switchTab("review");
-    renderReviewTab();
+    const r = state.dataset.rules.find(x => x.rule_id === ruleId);
+    ensureSourceForRule(r);
+    switchTab("review", { scrollRule: true, scrollSource: true });
   }
 
   // =========================================================================
@@ -1788,14 +1959,22 @@
   function getPendingCount() {
     return state.dataset.rules.filter(r => r.workflow.human_decision === "pending").length;
   }
+  function getEntryMap() {
+    return new Map((state.dataset.entries || []).map(e => [e.entry_id, e]));
+  }
 
   function updateHeaderCounts() {
     const app = getApprovedCount();
     const pend = getPendingCount();
+    const regId = (state.dataset && state.dataset.metadata && state.dataset.metadata.regulation_id) || "Loaded Regulation";
     document.getElementById("pendingBadge").textContent = String(pend);
     document.getElementById("btnExportApprovedJson").textContent = "Export Approved JSON (" + app + ")";
     document.getElementById("btnExportApprovedCsv").textContent = "Export Approved CSV (" + app + ")";
-    document.getElementById("regBadge").textContent = state.dataset.metadata.regulation_id.replace("Commission Regulation ", "");
+    document.getElementById("regBadge").textContent = getRegShortName();
+    const footerEl = document.getElementById("footerScopeText");
+    if (footerEl) {
+      footerEl.textContent = "Amendment-only prototype scoped to indexed provisions of " + regId + ". Reserve full compliance conclusions for the consolidated rulebook and regulatory review.";
+    }
 
     const errs = validateDatasetInBrowser(state.dataset, state.sources);
     const vb = document.getElementById("validationBarText");
@@ -1814,13 +1993,19 @@
     document.getElementById("catchAfter").textContent = hc.after_repaired_source_excerpt || "";
   }
 
-  function renderReviewTab() {
+  function renderReviewTab(opts) {
+    const o = opts || {};
+    const cur = state.dataset.rules.find(x => x.rule_id === state.selectedRuleId) || state.dataset.rules[0];
+    if (cur) {
+      state.selectedRuleId = cur.rule_id;
+      ensureSourceForRule(cur);
+    }
     updateHeaderCounts();
     renderHeadlineCatch();
     renderDecisionGroups();
-    renderRuleList();
+    renderRuleList(!!o.scrollRule);
     renderRuleEditor();
-    renderSourceViewer();
+    renderSourceViewer(undefined, o.scrollSource !== false);
   }
 
   function renderDecisionGroups() {
@@ -1832,13 +2017,17 @@
     for (const g of groups) {
       const members = state.dataset.rules.filter(r => r.workflow.decision_group_id === g.group_id);
       if (!members.length) continue;
-      const pend = members.filter(r => r.workflow.human_decision === "pending").length;
+      const pendingMembers = members.filter(r => r.workflow.human_decision === "pending");
+      const pend = pendingMembers.length;
       const card = mk("div", {
         className: "group-row" + (state.activeGroupId === g.group_id ? " active" : ""),
         onClick: () => {
           state.activeGroupId = state.activeGroupId === g.group_id ? null : g.group_id;
-          if (state.activeGroupId && members.length) state.selectedRuleId = members[0].rule_id;
-          renderReviewTab();
+          if (state.activeGroupId && members.length) {
+            state.selectedRuleId = members[0].rule_id;
+            ensureSourceForRule(members[0]);
+          }
+          renderReviewTab({ scrollRule: true, scrollSource: true });
         }
       });
       card.appendChild(mk("div", { className: "group-row-title" }, g.title));
@@ -1849,12 +2038,24 @@
           style: "margin-top:6px;",
           onClick: (e) => {
             e.stopPropagation();
-            members.forEach(r => { r.workflow.human_decision = "approved"; });
-            toast("Approved " + members.length + " rules in group.");
+            const entryMap = getEntryMap();
+            let approvedCount = 0;
+            let blockedCount = 0;
+            pendingMembers.forEach(r => {
+              const rErrs = validateSingleRule(r, entryMap, state.sources);
+              if (rErrs.length) { blockedCount++; return; }
+              r.workflow.human_decision = "approved";
+              approvedCount++;
+            });
+            if (blockedCount > 0) {
+              toast("Approved " + approvedCount + " pending rule(s); skipped " + blockedCount + " invalid rule(s).");
+            } else {
+              toast("Approved " + approvedCount + " pending rule(s) in group (rejected/deferred rules preserved).");
+            }
             renderReviewTab();
             runScreening();
           }
-        }, "Approve All " + members.length + " Rules");
+        }, "Approve " + pend + " Pending Rule" + (pend === 1 ? "" : "s"));
         card.appendChild(approveBtn);
       }
       wrap.appendChild(card);
@@ -1887,7 +2088,15 @@
     return { cls: "", txt: "Ready" };
   }
 
-  function renderRuleList() {
+  function scrollChildIntoPane(pane, child) {
+    if (!pane || !child) return;
+    const pRect = pane.getBoundingClientRect();
+    const cRect = child.getBoundingClientRect();
+    const targetTop = pane.scrollTop + (cRect.top - pRect.top) - (pane.clientHeight / 2) + (cRect.height / 2);
+    pane.scrollTop = Math.max(0, targetTop);
+  }
+
+  function renderRuleList(scrollSelected) {
     const list = document.getElementById("ruleList");
     clearEl(list);
     const filtered = getFilteredRules();
@@ -1895,15 +2104,18 @@
       list.appendChild(mk("div", { className: "meta-text" }, "No rules match this filter."));
       return;
     }
+    let selectedEl = null;
     for (const r of filtered) {
       const b = humanBadgeForRule(r);
+      const isSel = r.rule_id === state.selectedRuleId;
       const item = mk("div", {
-        className: "rule-row" + (r.rule_id === state.selectedRuleId ? " selected" : ""),
+        className: "rule-row" + (isSel ? " selected" : ""),
         onClick: () => {
           state.selectedRuleId = r.rule_id;
-          renderRuleList();
+          ensureSourceForRule(r);
+          renderRuleList(false);
           renderRuleEditor();
-          renderSourceViewer();
+          renderSourceViewer(undefined, true);
         }
       });
       const top = mk("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:6px;" });
@@ -1913,6 +2125,33 @@
       item.appendChild(mk("div", { className: "rule-row-title" }, r.substance_group_name));
       item.appendChild(mk("div", { className: "meta-text" }, r.display_summary));
       list.appendChild(item);
+      if (isSel) selectedEl = item;
+    }
+    if (scrollSelected && selectedEl) {
+      const pane = list.closest(".pane-body");
+      requestAnimationFrame(() => scrollChildIntoPane(pane, selectedEl));
+    }
+  }
+
+  function syncDisplaySummaryOnEdit(r, oldVal, oldPom, oldMa) {
+    if (typeof r.display_summary !== "string") return;
+    if (oldVal !== r.limit.value && oldVal !== null && r.limit.value !== null && Number.isFinite(r.limit.value)) {
+      const escOld = String(oldVal).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escFmt = fmtNum(oldVal).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp("(?:" + escFmt + "|" + escOld + ")(?=\\s*(?:%|ppm))");
+      if (re.test(r.display_summary)) {
+        r.display_summary = r.display_summary.replace(re, String(r.limit.value));
+      } else {
+        const cleaned = r.display_summary.replace(/\s*\[Edited limit:[^\]]+\]/, "");
+        const u = r.limit.unit === "ppm" ? " ppm" : r.limit.unit === "percent_w_w" ? "%" : "";
+        r.display_summary = cleaned + " [Edited limit: " + r.limit.value + u + "]";
+      }
+    }
+    if (oldPom && r.effective_dates.placing_on_market && oldPom !== r.effective_dates.placing_on_market && r.display_summary.includes(oldPom)) {
+      r.display_summary = r.display_summary.split(oldPom).join(r.effective_dates.placing_on_market);
+    }
+    if (oldMa && r.effective_dates.making_available && oldMa !== r.effective_dates.making_available && r.display_summary.includes(oldMa)) {
+      r.display_summary = r.display_summary.split(oldMa).join(r.effective_dates.making_available);
     }
   }
 
@@ -1926,13 +2165,32 @@
     const body = document.getElementById("ruleEditorBody");
     clearEl(body);
 
-    const strip = mk("div", { className: "status-strip" });
-    strip.appendChild(mk("span", { className: "badge" }, "Extraction: " + r.workflow.extraction_state));
-    strip.appendChild(mk("span", { className: "badge " + (r.workflow.audit_state === "disputed" ? "info" : r.workflow.audit_state === "corrected" ? "warn" : "pass") }, "Audit: " + r.workflow.audit_state));
-    strip.appendChild(mk("span", { className: "badge " + (r.workflow.human_decision === "approved" ? "pass" : "warn") }, "Human: " + r.workflow.human_decision));
-    strip.appendChild(mk("span", { className: "badge" }, "Source: " + r.workflow.source_revision));
-    strip.appendChild(mk("span", { className: "badge accent" }, r.obligation_origin.replace(/_/g, " ")));
+    const strip = mk("div", { className: "status-strip", id: "ruleEditorStatusStrip" });
     body.appendChild(strip);
+
+    const valErrBox = mk("div", { id: "ruleEditorValErr", className: "callout-warn hidden", style: "margin-bottom:10px; padding:8px 10px; font-size:12.5px; background:var(--fail-bg); border-color:var(--fail-border); color:var(--fail-text);" });
+    body.appendChild(valErrBox);
+
+    function refreshEditorStatus() {
+      clearEl(strip);
+      strip.appendChild(mk("span", { className: "badge" }, "Extraction: " + r.workflow.extraction_state));
+      strip.appendChild(mk("span", { className: "badge " + (r.workflow.audit_state === "disputed" ? "info" : r.workflow.audit_state === "corrected" ? "warn" : "pass") }, "Audit: " + r.workflow.audit_state));
+      const hCls = r.workflow.human_decision === "approved" ? "pass" : r.workflow.human_decision === "rejected" ? "fail" : "warn";
+      strip.appendChild(mk("span", { className: "badge " + hCls, id: "editHumanBadge" }, "Human: " + r.workflow.human_decision));
+      strip.appendChild(mk("span", { className: "badge" }, "Source: " + r.workflow.source_revision));
+      strip.appendChild(mk("span", { className: "badge accent" }, r.obligation_origin.replace(/_/g, " ")));
+
+      const rErrs = validateSingleRule(r, getEntryMap(), state.sources);
+      clearEl(valErrBox);
+      if (rErrs.length) {
+        valErrBox.classList.remove("hidden");
+        valErrBox.appendChild(mk("strong", null, "Validation error (approval & export blocked until fixed): "));
+        valErrBox.appendChild(document.createTextNode(rErrs.join(" | ")));
+      } else {
+        valErrBox.classList.add("hidden");
+      }
+    }
+    refreshEditorStatus();
 
     const qs = (state.audit && state.audit.unresolved_questions || []).filter(q => (q.affected_rule_ids || []).includes(r.rule_id));
     for (const q of qs) {
@@ -1951,47 +2209,53 @@
     }
 
     function onMaterialEdit(fn) {
+      const oldVal = r.limit.value;
+      const oldPom = r.effective_dates.placing_on_market;
+      const oldMa = r.effective_dates.making_available;
       fn();
+      syncDisplaySummaryOnEdit(r, oldVal, oldPom, oldMa);
       if (r.workflow.human_decision === "approved") {
         r.workflow.human_decision = "pending";
         toast("Rule edited — prior approval cleared for re-signoff & screening updated.");
       }
+      refreshEditorStatus();
       updateHeaderCounts();
-      renderRuleList();
+      renderDecisionGroups();
+      renderRuleList(false);
       runScreening();
     }
 
     const fg = mk("div", { className: "field-grid" });
 
     const fVal = mk("div", { className: "field" });
-    fVal.appendChild(mk("label", null, "Limit Value (" + (r.limit.unit || "n/a") + ")"));
-    const iVal = mk("input", { type: "number", step: "0.001", value: r.limit.value === null ? "" : String(r.limit.value) });
-    iVal.addEventListener("change", () => onMaterialEdit(() => { r.limit.value = iVal.value === "" ? null : parseFloat(iVal.value); }));
+    fVal.appendChild(mk("label", { for: "editFieldVal" }, "Limit Value (" + (r.limit.unit || "n/a") + ")"));
+    const iVal = mk("input", { id: "editFieldVal", type: "number", step: "0.001", value: r.limit.value === null ? "" : String(r.limit.value) });
+    iVal.addEventListener("change", () => onMaterialEdit(() => { r.limit.value = iVal.value.trim() === "" ? null : Number(iVal.value); }));
     fVal.appendChild(iVal);
     fg.appendChild(fVal);
 
     const fOp = mk("div", { className: "field" });
-    fOp.appendChild(mk("label", null, "Operator / Basis"));
-    fOp.appendChild(mk("input", { type: "text", disabled: "true", value: r.limit.operator + " · " + r.limit.basis }));
+    fOp.appendChild(mk("label", { for: "editFieldOp" }, "Operator / Basis"));
+    fOp.appendChild(mk("input", { id: "editFieldOp", type: "text", disabled: "true", value: r.limit.operator + " · " + r.limit.basis }));
     fg.appendChild(fOp);
 
     const fPom = mk("div", { className: "field" });
-    fPom.appendChild(mk("label", null, "Placing on Market"));
-    const iPom = mk("input", { type: "date", value: r.effective_dates.placing_on_market });
+    fPom.appendChild(mk("label", { for: "editFieldPom" }, "Placing on Market"));
+    const iPom = mk("input", { id: "editFieldPom", type: "date", value: r.effective_dates.placing_on_market });
     iPom.addEventListener("change", () => onMaterialEdit(() => { r.effective_dates.placing_on_market = iPom.value; }));
     fPom.appendChild(iPom);
     fg.appendChild(fPom);
 
     const fMa = mk("div", { className: "field" });
-    fMa.appendChild(mk("label", null, "Making Available (Sell-Through)"));
-    const iMa = mk("input", { type: "date", value: r.effective_dates.making_available || "" });
+    fMa.appendChild(mk("label", { for: "editFieldMa" }, "Making Available (Sell-Through)"));
+    const iMa = mk("input", { id: "editFieldMa", type: "date", value: r.effective_dates.making_available || "" });
     iMa.addEventListener("change", () => onMaterialEdit(() => { r.effective_dates.making_available = iMa.value || null; }));
     fMa.appendChild(iMa);
     fg.appendChild(fMa);
 
     const fCats = mk("div", { className: "field full" });
-    fCats.appendChild(mk("label", null, "Normalized Product Categories"));
-    const iCats = mk("input", { type: "text", value: (r.product_scope.normalized_categories || []).join(", ") });
+    fCats.appendChild(mk("label", { for: "editFieldCats" }, "Normalized Product Categories"));
+    const iCats = mk("input", { id: "editFieldCats", type: "text", value: (r.product_scope.normalized_categories || []).join(", ") });
     iCats.addEventListener("change", () => onMaterialEdit(() => {
       r.product_scope.normalized_categories = iCats.value.split(",").map(s => s.trim()).filter(Boolean);
     }));
@@ -1999,8 +2263,8 @@
     fg.appendChild(fCats);
 
     const fCond = mk("div", { className: "field full" });
-    fCond.appendChild(mk("label", null, "Other Conditions & Dependencies"));
-    const tCond = mk("textarea", { rows: "2" }, r.other_conditions || "");
+    fCond.appendChild(mk("label", { for: "editFieldCond" }, "Other Conditions & Dependencies"));
+    const tCond = mk("textarea", { id: "editFieldCond", rows: "2" }, r.other_conditions || "");
     tCond.addEventListener("change", () => onMaterialEdit(() => { r.other_conditions = tCond.value || null; }));
     fCond.appendChild(tCond);
     fg.appendChild(fCond);
@@ -2033,7 +2297,7 @@
         className: "group-row",
         onClick: () => {
           state.activeSourceId = ev.source_id;
-          renderSourceViewer(ev.start_line);
+          renderSourceViewer(ev.start_line, true);
         }
       });
       eb.appendChild(mk("div", { style: "font-family:var(--font-mono); font-size:11.5px; color:var(--text-link-blue); font-weight:500;" },
@@ -2044,23 +2308,33 @@
     }
   }
 
-  function renderSourceViewer(scrollToLine) {
+  function renderSourceViewer(scrollToLine, shouldScroll) {
     const r = state.dataset.rules.find(x => x.rule_id === state.selectedRuleId);
     const tabsWrap = document.getElementById("sourceTabs");
     clearEl(tabsWrap);
     const srcMetaList = state.dataset.metadata.sources || [];
-    if (!state.sources[state.activeSourceId] && srcMetaList.length) {
-      state.activeSourceId = srcMetaList[0].source_id;
+    const availKeys = Object.keys(state.sources || {});
+    if (!state.sources[state.activeSourceId]) {
+      const firstValid = srcMetaList.find(s => state.sources[s.source_id]);
+      state.activeSourceId = firstValid ? firstValid.source_id : (availKeys[0] || "");
     }
-    for (const sm of srcMetaList) {
+    const tabMetaList = srcMetaList.length ? srcMetaList : availKeys.map(k => ({ source_id: k, line_count: (state.sources[k] || []).length }));
+    for (const sm of tabMetaList) {
+      const lc = sm.line_count || (state.sources[sm.source_id] ? state.sources[sm.source_id].length : 0);
       const btn = mk("button", {
         className: "btn sm " + (state.activeSourceId === sm.source_id ? "solid" : "outline"),
-        onClick: () => { state.activeSourceId = sm.source_id; renderSourceViewer(); }
-      }, sm.source_id + " (" + sm.line_count + "L)");
+        onClick: () => { state.activeSourceId = sm.source_id; renderSourceViewer(undefined, true); }
+      }, sm.source_id + " (" + lc + "L)");
       tabsWrap.appendChild(btn);
     }
     const curMeta = srcMetaList.find(s => s.source_id === state.activeSourceId);
-    if (curMeta && curMeta.url) document.getElementById("officialSourceLink").href = curMeta.url;
+    const linkEl = document.getElementById("officialSourceLink");
+    if (curMeta && curMeta.url) {
+      linkEl.href = curMeta.url;
+      linkEl.classList.remove("hidden");
+    } else {
+      linkEl.classList.add("hidden");
+    }
 
     const hlLines = new Set();
     let firstHl = scrollToLine || null;
@@ -2090,8 +2364,8 @@
       frag.appendChild(row);
     });
     viewer.appendChild(frag);
-    if (scrollTarget) {
-      setTimeout(() => scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" }), 40);
+    if (scrollTarget && shouldScroll !== false) {
+      requestAnimationFrame(() => scrollChildIntoPane(viewer, scrollTarget));
     }
   }
 
@@ -2118,10 +2392,25 @@
     return s;
   }
 
+  function validateApprovedForExport(approvedRules) {
+    const entryMap = getEntryMap();
+    const errs = [];
+    for (const r of approvedRules) {
+      errs.push(...validateSingleRule(r, entryMap, state.sources));
+    }
+    return errs;
+  }
+
   function exportApprovedJson() {
     const approvedRules = state.dataset.rules.filter(r => r.workflow.human_decision === "approved");
     if (!approvedRules.length) {
       toast("No rules approved yet — review and approve rules (or a group) in Review Rules first.");
+      switchTab("review");
+      return;
+    }
+    const exportErrs = validateApprovedForExport(approvedRules);
+    if (exportErrs.length) {
+      toast("Export blocked — fix validation error: " + exportErrs[0]);
       switchTab("review");
       return;
     }
@@ -2150,7 +2439,13 @@
       switchTab("review");
       return;
     }
-    const entryMap = new Map(state.dataset.entries.map(e => [e.entry_id, e]));
+    const exportErrs = validateApprovedForExport(approvedRules);
+    if (exportErrs.length) {
+      toast("Export blocked — fix validation error: " + exportErrs[0]);
+      switchTab("review");
+      return;
+    }
+    const entryMap = getEntryMap();
     const cols = ["rule_id", "entry_id", "annex", "ref_number", "sub_item", "obligation_origin", "substance_group_name", "inci_names", "cas_numbers", "ec_numbers", "rule_type", "group_aggregation", "product_scope_label", "normalized_categories", "leave_on_or_rinse_off", "aerosol_or_spray", "limit_operator", "limit_value", "limit_unit", "limit_basis", "placing_on_market", "making_available", "footnote_ref", "mandatory_warnings_verbatim", "human_decision", "primary_evidence_quote"];
     const lines = [cols.join(",")];
     for (const r of approvedRules) {
@@ -2194,6 +2489,53 @@
     return s;
   }
 
+  function copyTextSafe(text, okMsg) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(
+        () => toast(okMsg),
+        () => fallbackCopy(text, okMsg)
+      );
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+  function fallbackCopy(text, okMsg) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast(okMsg);
+    } catch (_) {
+      toast("Clipboard blocked by browser — copy directly from the text box.");
+    }
+  }
+
+  function formatNumberedSources(sourcesMap, metaSources) {
+    const orderedIds = [];
+    for (const sm of (metaSources || [])) {
+      if (sm && sm.source_id && sourcesMap[sm.source_id] && !orderedIds.includes(sm.source_id)) {
+        orderedIds.push(sm.source_id);
+      }
+    }
+    for (const k of Object.keys(sourcesMap || {})) {
+      if (!orderedIds.includes(k)) orderedIds.push(k);
+    }
+    let totalLines = 0;
+    const blocks = [];
+    for (const sid of orderedIds) {
+      const lines = sourcesMap[sid] || [];
+      totalLines += lines.length;
+      const numbered = lines.map((l, i) => "L" + (i + 1) + ": " + l).join("\n");
+      blocks.push("=== LINE-NUMBERED SOURCE (" + sid + ") ===\n" + numbered);
+    }
+    return { text: blocks.join("\n\n"), totalLines, count: orderedIds.length };
+  }
+
   function setupWizard() {
     document.getElementById("btnUploadSourceFile").addEventListener("click", () => document.getElementById("fileNewSource").click());
     document.getElementById("fileNewSource").addEventListener("change", (e) => {
@@ -2229,7 +2571,7 @@
       const src = document.getElementById("wizSourceText").value.trim();
       const numbered = src ? src.replace(/\r\n/g, "\n").split("\n").map((l, i) => "L" + (i + 1) + ": " + l).join("\n") : "[PASTE OFFICIAL REGULATION TEXT HERE]";
       const bundle = EMBEDDED_PROMPTS.prompt1 + "\n\n=== CANONICAL SCHEMA (v2.0) ===\n" + EMBEDDED_PROMPTS.schema + "\n\n=== LINE-NUMBERED SOURCE (" + regId + ") ===\n" + numbered;
-      navigator.clipboard.writeText(bundle).then(() => toast("Copied Extraction Prompt + Schema + Line-Numbered Source."));
+      copyTextSafe(bundle, "Copied Extraction Prompt + Schema + Line-Numbered Source.");
     });
 
     document.getElementById("btnUploadPass1").addEventListener("click", () => document.getElementById("filePass1Json").click());
@@ -2246,6 +2588,12 @@
       clearEl(statusBox);
       repairBtn.classList.add("hidden");
       if (!raw) { statusBox.appendChild(mk("span", { className: "badge warn" }, "Paste Pass 1 JSON first.")); return; }
+      const srcTxt = document.getElementById("wizSourceText").value.trim();
+      if (!srcTxt) {
+        statusBox.appendChild(mk("span", { className: "badge fail" }, "Step 1 source text is required before validating Pass 1 JSON."));
+        statusBox.appendChild(mk("div", { style: "font-size:12px; color:var(--fail-text); margin-top:4px;" }, "Paste or upload the official regulation text in Step 1 so evidence source IDs, line numbers, and verbatim quotes can be verified."));
+        return;
+      }
       let parsed;
       try {
         parsed = JSON.parse(raw);
@@ -2255,9 +2603,11 @@
         repairBtn.classList.remove("hidden");
         return;
       }
-      const regId = document.getElementById("wizRegId").value.trim() || (parsed.metadata && parsed.metadata.sources && parsed.metadata.sources[0] && parsed.metadata.sources[0].source_id) || "CUSTOM-REG";
-      const srcTxt = document.getElementById("wizSourceText").value.trim();
-      const customSources = srcTxt ? { [regId]: srcTxt.replace(/\r\n/g, "\n").split("\n") } : null;
+      const step1Id = document.getElementById("wizRegId").value.trim()
+        || (parsed && parsed.metadata && Array.isArray(parsed.metadata.sources) && parsed.metadata.sources[0] && parsed.metadata.sources[0].source_id)
+        || "CUSTOM-REG";
+      const srcLines = srcTxt.replace(/\r\n/g, "\n").split("\n");
+      const customSources = { [step1Id]: srcLines };
       const errs = validateDatasetInBrowser(parsed, customSources);
       state.lastPass1Errors = errs;
       if (errs.length) {
@@ -2266,25 +2616,44 @@
         repairBtn.classList.remove("hidden");
         return;
       }
+      parsed.metadata.sources.forEach(sm => {
+        if (sm && customSources[sm.source_id] && !sm.line_count) sm.line_count = customSources[sm.source_id].length;
+      });
       parsed.rules.forEach(r => { if (r.workflow) r.workflow.human_decision = "pending"; });
       state.dataset = parsed;
-      if (customSources) state.sources = customSources;
-      state.audit = { decision_groups: [], unresolved_questions: [] };
+      state.sources = customSources;
+      state.activeSourceId = step1Id;
+      state.activeGroupId = null;
+      state.audit = {
+        regulation_id: parsed.metadata.regulation_id,
+        decision_groups: [],
+        unresolved_questions: [],
+        audit_runs: [],
+      };
       state.selectedRuleId = parsed.rules[0].rule_id;
-      statusBox.appendChild(mk("span", { className: "badge pass" }, "Loaded " + parsed.entries.length + " entries & " + parsed.rules.length + " rules into Review Rules."));
+      statusBox.appendChild(mk("span", { className: "badge pass" }, "Loaded " + parsed.entries.length + " entries & " + parsed.rules.length + " rules (verified against " + step1Id + ", " + srcLines.length + " lines)."));
       updateHeaderCounts();
+      runScreening();
       toast("Loaded new regulation (" + parsed.rules.length + " rules). Now run Step 4 in a different model.");
     });
 
     document.getElementById("btnCopyRepair").addEventListener("click", () => {
       const prompt = "Your previous JSON output failed deterministic validation with these exact errors. Return ONLY the corrected complete JSON conforming to potion_rule_schema.json (v2.0):\n\n" +
         state.lastPass1Errors.map((e, i) => (i + 1) + ". " + e).join("\n");
-      navigator.clipboard.writeText(prompt).then(() => toast("Copied Repair Prompt with exact validation errors."));
+      copyTextSafe(prompt, "Copied Repair Prompt with exact validation errors.");
     });
 
     document.getElementById("btnCopyPrompt2").addEventListener("click", () => {
-      const bundle = EMBEDDED_PROMPTS.prompt2 + "\n\n=== PASS 1 EXTRACTED JSON TO AUDIT ===\n" + JSON.stringify(state.dataset, null, 2);
-      navigator.clipboard.writeText(bundle).then(() => toast("Copied Independent Audit Prompt + Pass 1 JSON for Model B."));
+      const srcBundle = formatNumberedSources(state.sources, state.dataset && state.dataset.metadata && state.dataset.metadata.sources);
+      if (!srcBundle.totalLines) {
+        toast("No source text loaded — load the official source in Step 1 first.");
+        return;
+      }
+      const bundle = EMBEDDED_PROMPTS.prompt2
+        + "\n\n" + srcBundle.text
+        + "\n\n=== PASS 1 EXTRACTED JSON TO AUDIT ===\n"
+        + JSON.stringify(state.dataset, null, 2);
+      copyTextSafe(bundle, "Copied Independent Audit Prompt + " + srcBundle.count + " Line-Numbered Source(s) (" + srcBundle.totalLines + " lines) + Pass 1 JSON for Model B.");
     });
 
     document.getElementById("btnParseAudit").addEventListener("click", () => {
@@ -2297,42 +2666,128 @@
         box.appendChild(mk("span", { className: "badge fail" }, "Invalid audit JSON: " + err.message));
         return;
       }
-      const findings = aud.findings || [];
-      if (!findings.length) {
-        box.appendChild(mk("span", { className: "badge pass" }, "Auditor reported 0 findings."));
+      if (!aud || typeof aud !== "object" || Array.isArray(aud) || !Array.isArray(aud.findings)) {
+        box.appendChild(mk("span", { className: "badge fail" }, "Invalid audit envelope: JSON must be an object with a 'findings' array (per prompts/02_adversarial_audit.md)."));
         return;
       }
-      findings.forEach((f) => {
+      const badItem = aud.findings.find(f => !f || typeof f !== "object" || typeof f.rule_id !== "string" || typeof f.field !== "string");
+      if (badItem) {
+        box.appendChild(mk("span", { className: "badge fail" }, "Invalid finding entry: every item in 'findings' must include 'rule_id' and 'field'."));
+        return;
+      }
+
+      if (!state.audit || typeof state.audit !== "object") {
+        state.audit = { decision_groups: [], unresolved_questions: [], audit_runs: [] };
+      }
+      if (!Array.isArray(state.audit.audit_runs)) state.audit.audit_runs = [];
+
+      const auditorName = aud.auditor_model || "Model B";
+      const runRecord = {
+        imported_at: new Date().toISOString(),
+        auditor_model: auditorName,
+        regulation_id: aud.regulation_id || (state.dataset && state.dataset.metadata && state.dataset.metadata.regulation_id) || "",
+        summary: aud.summary || null,
+        findings: aud.findings.map((f, idx) => ({
+          index: idx,
+          severity: f.severity || "info",
+          rule_id: f.rule_id,
+          field: f.field,
+          current_value: f.current_value,
+          proposed_value: f.proposed_value,
+          reason: f.reason || "",
+          evidence_lines: f.evidence_lines || null,
+          resolution: "pending",
+          resolved_at: null,
+        })),
+      };
+      state.audit.audit_runs.push(runRecord);
+      if (Array.isArray(aud.decision_groups) && aud.decision_groups.length) {
+        state.audit.decision_groups = aud.decision_groups;
+      }
+      if (Array.isArray(aud.unresolved_questions) && aud.unresolved_questions.length) {
+        state.audit.unresolved_questions = aud.unresolved_questions;
+      }
+
+      if (!runRecord.findings.length) {
+        box.appendChild(mk("span", { className: "badge pass" }, "Recorded clean audit from " + auditorName + " (0 findings)."));
+        toast("Saved clean audit run to Audit History.");
+        return;
+      }
+
+      box.appendChild(mk("div", { className: "meta-text", style: "margin-bottom:8px;" },
+        "Imported " + runRecord.findings.length + " finding(s) from " + auditorName + " — saved to Audit History. Review each item below:"
+      ));
+
+      runRecord.findings.forEach((rec) => {
         const card = mk("div", { className: "ing-row" });
-        card.appendChild(mk("div", { style: "font-weight:700; font-size:13px;" }, "[" + (f.severity || "info").toUpperCase() + "] " + f.rule_id + " · " + f.field));
-        card.appendChild(mk("div", { className: "meta-text", style: "margin:3px 0;" }, f.reason || ""));
-        card.appendChild(mk("div", { style: "font-family:var(--font-mono); font-size:11.5px; margin-bottom:6px;" }, "Current: " + JSON.stringify(f.current_value) + "  →  Proposed: " + JSON.stringify(f.proposed_value)));
-        const acceptBtn = mk("button", {
-          className: "btn pass-solid sm",
-          onClick: () => {
-            const rule = state.dataset.rules.find(r => r.rule_id === f.rule_id);
-            if (!rule) { toast("Rule " + f.rule_id + " not found in current dataset."); return; }
-            const parts = String(f.field || "").split(".");
-            let target = rule;
-            for (let i = 0; i < parts.length - 1; i++) target = target && target[parts[i]];
-            const last = parts[parts.length - 1];
-            if (!target || !(last in target)) { toast("Field " + f.field + " not found."); return; }
-            if (JSON.stringify(target[last]) !== JSON.stringify(f.current_value)) {
-              toast("Skipped: current value no longer matches expected.");
-              return;
-            }
-            target[last] = f.proposed_value;
-            rule.workflow.audit_state = "corrected";
-            rule.workflow.human_decision = "pending";
-            rule.workflow.audit_notes = (rule.workflow.audit_notes ? rule.workflow.audit_notes + " | " : "") + "Applied " + (aud.auditor_model || "Model B") + ": " + f.reason;
-            acceptBtn.textContent = "Applied";
-            acceptBtn.disabled = true;
-            updateHeaderCounts();
-            runScreening();
-            toast("Applied correction to " + f.rule_id);
+        const head = mk("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;" });
+        head.appendChild(mk("div", { style: "font-weight:700; font-size:13px;" }, "[" + String(rec.severity).toUpperCase() + "] " + rec.rule_id + " · " + rec.field));
+        const resBadge = mk("span", { className: "badge warn" }, "Pending");
+        head.appendChild(resBadge);
+        card.appendChild(head);
+        card.appendChild(mk("div", { className: "meta-text", style: "margin:3px 0;" }, rec.reason));
+        card.appendChild(mk("div", { style: "font-family:var(--font-mono); font-size:11.5px; margin-bottom:8px; overflow-wrap:anywhere;" },
+          "Current: " + JSON.stringify(rec.current_value) + "  →  Proposed: " + JSON.stringify(rec.proposed_value)
+        ));
+
+        const actions = mk("div", { style: "display:flex; gap:8px; flex-wrap:wrap;" });
+        const acceptBtn = mk("button", { className: "btn pass-solid sm" }, "Accept Correction");
+        const keepBtn = mk("button", { className: "btn neutral-outline sm" }, "Keep Current");
+
+        acceptBtn.addEventListener("click", () => {
+          const rule = state.dataset.rules.find(r => r.rule_id === rec.rule_id);
+          if (!rule) { toast("Rule " + rec.rule_id + " not found in current dataset."); return; }
+          const parts = String(rec.field || "").split(".");
+          let target = rule;
+          for (let i = 0; i < parts.length - 1; i++) target = target && target[parts[i]];
+          const last = parts[parts.length - 1];
+          if (!target || !(last in target)) { toast("Field " + rec.field + " not found."); return; }
+          if (JSON.stringify(target[last]) !== JSON.stringify(rec.current_value)) {
+            toast("Skipped: current value no longer matches expected.");
+            return;
           }
-        }, "Accept Correction");
-        card.appendChild(acceptBtn);
+          const oldVal = rule.limit ? rule.limit.value : null;
+          const oldPom = rule.effective_dates ? rule.effective_dates.placing_on_market : null;
+          const oldMa = rule.effective_dates ? rule.effective_dates.making_available : null;
+          target[last] = rec.proposed_value;
+          syncDisplaySummaryOnEdit(rule, oldVal, oldPom, oldMa);
+          rule.workflow.audit_state = "corrected";
+          rule.workflow.human_decision = "pending";
+          if (!Array.isArray(rule.workflow.reviewer_models)) rule.workflow.reviewer_models = [];
+          if (!rule.workflow.reviewer_models.includes(auditorName)) rule.workflow.reviewer_models.push(auditorName);
+          rule.workflow.audit_notes = (rule.workflow.audit_notes ? rule.workflow.audit_notes + " | " : "") + "Accepted " + auditorName + ": " + rec.reason;
+          rec.resolution = "accepted";
+          rec.resolved_at = new Date().toISOString();
+          acceptBtn.textContent = "Accepted";
+          acceptBtn.disabled = true;
+          keepBtn.disabled = true;
+          resBadge.textContent = "Accepted";
+          resBadge.className = "badge pass";
+          updateHeaderCounts();
+          runScreening();
+          toast("Applied correction to " + rec.rule_id + " (recorded in Audit History).");
+        });
+
+        keepBtn.addEventListener("click", () => {
+          const rule = state.dataset.rules.find(r => r.rule_id === rec.rule_id);
+          if (rule && rule.workflow) {
+            if (!Array.isArray(rule.workflow.reviewer_models)) rule.workflow.reviewer_models = [];
+            if (!rule.workflow.reviewer_models.includes(auditorName)) rule.workflow.reviewer_models.push(auditorName);
+            rule.workflow.audit_notes = (rule.workflow.audit_notes ? rule.workflow.audit_notes + " | " : "") + "Kept current value after " + auditorName + " finding: " + rec.reason;
+          }
+          rec.resolution = "kept";
+          rec.resolved_at = new Date().toISOString();
+          keepBtn.textContent = "Kept";
+          acceptBtn.disabled = true;
+          keepBtn.disabled = true;
+          resBadge.textContent = "Kept Current";
+          resBadge.className = "badge";
+          toast("Kept current value for " + rec.rule_id + " (recorded in Audit History).");
+        });
+
+        actions.appendChild(acceptBtn);
+        actions.appendChild(keepBtn);
+        card.appendChild(actions);
         box.appendChild(card);
       });
     });
@@ -2348,14 +2803,19 @@
   // =========================================================================
   // 8. TAB SWITCHING, SIDEBAR & EVENT BINDINGS
   // =========================================================================
-  function switchTab(tab) {
+  function switchTab(tab, opts) {
     state.activeTab = tab;
     document.querySelectorAll(".tab-trigger").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
     document.getElementById("navScreen").classList.toggle("active", tab === "screen");
     document.getElementById("navIndexer").classList.toggle("active", tab === "review");
     document.getElementById("navNewReg").classList.toggle("active", tab === "newreg");
-    if (tab === "review") renderReviewTab();
+    const backRow = document.getElementById("backRow");
+    if (backRow) backRow.classList.toggle("hidden", tab === "screen");
+    if (window.innerWidth <= 900) {
+      document.getElementById("appShell").classList.remove("mobile-menu-open");
+    }
+    if (tab === "review") renderReviewTab(opts);
     if (tab === "screen") runScreening();
   }
 
@@ -2367,7 +2827,13 @@
   document.getElementById("linkToReviewFromTest").addEventListener("click", (e) => { e.preventDefault(); switchTab("review"); });
 
   document.getElementById("btnToggleSidebar").addEventListener("click", () => {
-    document.getElementById("appShell").classList.toggle("collapsed");
+    const shell = document.getElementById("appShell");
+    if (window.innerWidth <= 900) {
+      const open = shell.classList.toggle("mobile-menu-open");
+      document.getElementById("btnToggleSidebar").setAttribute("aria-expanded", String(open));
+    } else {
+      shell.classList.toggle("collapsed");
+    }
   });
   document.getElementById("btnWsInfo").addEventListener("click", () => {
     toast("Local offline prototype — zero connection to Potion production.");
@@ -2380,18 +2846,22 @@
 
   document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => loadDemo(b.dataset.demo)));
 
+  function syncSimStateFromDom() {
+    state.sim.category = document.getElementById("simCategory").value;
+    state.sim.rinse = document.getElementById("simRinse").value;
+    state.sim.event = document.getElementById("simEvent").value;
+    state.sim.date = document.getElementById("simDate").value;
+    state.sim.spray = document.getElementById("simSpray").value;
+    state.sim.lung = document.getElementById("simLung").value;
+    state.sim.age = document.getElementById("simAge").value;
+    renderQuickFlip();
+    runScreening();
+  }
+
   ["simCategory", "simRinse", "simEvent", "simDate", "simSpray", "simLung", "simAge"].forEach(id => {
-    document.getElementById(id).addEventListener("change", () => {
-      state.sim.category = document.getElementById("simCategory").value;
-      state.sim.rinse = document.getElementById("simRinse").value;
-      state.sim.event = document.getElementById("simEvent").value;
-      state.sim.date = document.getElementById("simDate").value;
-      state.sim.spray = document.getElementById("simSpray").value;
-      state.sim.lung = document.getElementById("simLung").value;
-      state.sim.age = document.getElementById("simAge").value;
-      renderQuickFlip();
-      runScreening();
-    });
+    const el = document.getElementById(id);
+    el.addEventListener("change", syncSimStateFromDom);
+    if (id === "simDate") el.addEventListener("input", syncSimStateFromDom);
   });
 
   document.getElementById("btnToggleCatch").addEventListener("click", () => {
@@ -2400,15 +2870,22 @@
     document.getElementById("btnToggleCatch").textContent = p.classList.contains("hidden") ? "Show Before / After Proof" : "Hide Before / After Proof";
   });
 
-  document.getElementById("ruleSearch").addEventListener("input", renderRuleList);
-  document.getElementById("ruleFilter").addEventListener("change", renderRuleList);
+  document.getElementById("ruleSearch").addEventListener("input", () => renderRuleList(false));
+  document.getElementById("ruleFilter").addEventListener("change", () => renderRuleList(false));
 
   function setRuleDecision(dec) {
     const r = state.dataset.rules.find(x => x.rule_id === state.selectedRuleId);
     if (!r) return;
+    if (dec === "approved") {
+      const rErrs = validateSingleRule(r, getEntryMap(), state.sources);
+      if (rErrs.length) {
+        toast("Cannot approve " + r.rule_id + ": " + rErrs[0]);
+        return;
+      }
+    }
     r.workflow.human_decision = dec;
     toast(r.rule_id + " marked " + dec + ".");
-    renderReviewTab();
+    renderReviewTab({ scrollSource: false });
     runScreening();
   }
   document.getElementById("btnApproveRule").addEventListener("click", () => setRuleDecision("approved"));
@@ -2425,11 +2902,17 @@
     f.text().then(t => {
       try {
         const proj = JSON.parse(t);
-        if (!proj.dataset || !Array.isArray(proj.dataset.rules)) throw new Error("Not a valid review project JSON.");
+        if (!proj || !proj.dataset || !Array.isArray(proj.dataset.rules) || !proj.dataset.rules.length) {
+          throw new Error("Not a valid review project JSON.");
+        }
+        const errs = validateDatasetInBrowser(proj.dataset, proj.sources || null);
+        if (errs.length) throw new Error(errs[0]);
         state.dataset = proj.dataset;
-        if (proj.audit) state.audit = proj.audit;
-        if (proj.sources) state.sources = proj.sources;
+        state.audit = proj.audit || { decision_groups: [], unresolved_questions: [], audit_runs: [] };
+        state.sources = proj.sources || {};
+        state.activeGroupId = null;
         state.selectedRuleId = state.dataset.rules[0].rule_id;
+        ensureSourceForRule(state.dataset.rules[0]);
         updateHeaderCounts();
         renderReviewTab();
         runScreening();

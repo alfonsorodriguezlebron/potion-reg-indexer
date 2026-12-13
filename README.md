@@ -14,11 +14,11 @@ Everything inside `review-workbench.html` runs **100% locally in your browser**.
 
 Click the **"Index New Regulation"** tab inside `review-workbench.html`. No Terminal, no Python, no manual JSON editing.
 
-1. Drop or paste an official public regulation (plus any Corrigenda). The workbench numbers every line and checks footnote completeness automatically.
-2. Click **"Copy extraction prompt"** and run it in **Claude** (or ChatGPT/Gemini).
-3. Paste or drop the AI's JSON response back into the workbench — it strips Markdown fences, runs deterministic checks (CAS/EC check digits, dates, verbatim quotes, operators), and gives you a **"Copy repair prompt"** button if anything came back broken.
-4. Click **"Copy audit prompt"** and run it in a **different model family** (fresh chat — never let the same model grade its own homework).
-5. Paste the auditor's JSON response back in, click **Accept** or **Keep** on each grouped finding, and export **Approved JSON** or **Approved CSV**.
+1. Upload a `.txt` file or paste an official public regulation. Click **Check Footnote Completeness** to verify no footnote paragraphs were dropped before extraction.
+2. Click **"Copy Extraction Prompt"** (bundles Prompt 1 + Schema + line-numbered source) and run it in **Claude** (or ChatGPT/Gemini).
+3. Paste or upload the AI's JSON response back into the workbench — it strips Markdown fences, runs deterministic checks (CAS/EC check digits, dates, verbatim quotes, source IDs, operators), and gives you a **"Copy Repair Prompt"** button if anything came back broken.
+4. Click **"Copy Independent Audit Prompt"** (bundles Prompt 2 + line-numbered source + Pass 1 JSON) and run it in a **different model family** in a fresh chat.
+5. Paste the auditor's JSON response back in, click **Accept Correction** or **Keep Current** on each finding (saved automatically to Audit History), review & approve in **Review Rules**, and export **Approved JSON** or **Approved CSV**.
 
 *(Privacy note: the workbench runs locally and offline. Browser chats with Claude, ChatGPT, or Gemini send pasted text to those external services — use this workflow only with public regulatory documents and non-confidential templates.)*
 
